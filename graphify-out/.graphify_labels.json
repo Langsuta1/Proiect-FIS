@@ -1,0 +1,15 @@
+{
+  "0": "GameManager & Main Menu",
+  "1": "Godot Scenes, Patchers & Level Props",
+  "2": "World Map UI & Biome Rendering",
+  "3": "Player Controller, Movement & Hazards",
+  "4": "Drones, Mini-Crawlers & Combat Projectiles",
+  "5": "Loot Crates, Corpse Pickups & Drops",
+  "6": "Python Sprite & Asset Generators",
+  "7": "Crusher Boss AI",
+  "8": "HUD & Inventory UI",
+  "9": "Pause & Settings Menu",
+  "10": "HTML5 Canvas Prototype",
+  "11": "The Heap Level Controller",
+  "12": "Air Jump Visual Effect"
+}

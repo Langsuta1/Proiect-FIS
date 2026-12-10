@@ -6,12 +6,19 @@ signal player_energy_changed(ep, max_ep)
 signal player_shield_changed(shield_hp, max_shield_hp)
 signal inventory_updated()
 signal weapon_swapped(primary_w, secondary_w)
+signal bandage_used()
 signal boss_health_changed(hp, max_hp, phase)
 signal boss_defeated()
 signal difficulty_changed(diff_name, diff_mult)
 signal keybinds_updated()
 
 var player_chassis: String = "standard"
+
+# Level & Progression State
+var current_level_id: String = "tutorial" # "tutorial" or "the_heap"
+var unlocked_zones: Array[String] = ["the_heap"]
+var heap_bandage_healed: bool = false
+var heap_laser_found: bool = false
 
 # -------------------------------------------------------------
 # DIFFICULTY SYSTEM
@@ -119,13 +126,13 @@ var backpack: Array = [
 
 var primary_weapon: String:
 	get:
-		return main_hand.get("id", "pan")
+		return main_hand.get("id", "")
 	set(val):
 		main_hand["id"] = val
 
 var secondary_weapon: String:
 	get:
-		return secondary_hand.get("id", "blaster")
+		return secondary_hand.get("id", "")
 	set(val):
 		secondary_hand["id"] = val
 
@@ -150,6 +157,13 @@ const ITEM_BANDAGE: Dictionary = {
 	"icon": "bandage_32x32",
 	"heal": 35.0,
 	"count": 1
+}
+
+const ITEM_BLASTER: Dictionary = {
+	"id": "blaster",
+	"name": "Laser Blaster",
+	"type": "ranged",
+	"icon": "laser_blaster_arm_32x32"
 }
 
 const GRENADE_DROP_TEMPLATES: Array = [
@@ -190,7 +204,7 @@ func _setup_inputs() -> void:
 		"attack_melee", "attack_ranged", "switch_weapon", "inventory",
 		"ui_cancel", "shield", "grenade", "cycle_grenade",
 		"grenade_1", "grenade_2", "grenade_3", "grenade_4",
-		"grapple", "interact", "dash", "heal"
+		"grapple", "interact", "dash", "heal", "world_map"
 	]
 	for act in all_actions:
 		if InputMap.has_action(act):
@@ -219,6 +233,7 @@ func _setup_inputs() -> void:
 	_add_action("interact", [KEY_E])
 	_add_action("dash", [KEY_C])
 	_add_action("heal", [KEY_H])
+	_add_action("world_map", [KEY_M])
 
 func reset_all_keybinds_to_default() -> void:
 	_setup_inputs()
@@ -435,7 +450,9 @@ func pickup_item(item: Dictionary) -> bool:
 		if item_id == "bandage" and player_hp < player_max_hp:
 			var heal_amt := float(item.get("heal", 35.0)) * float(add_count)
 			player_hp = min(player_max_hp, player_hp + heal_amt)
+			heap_bandage_healed = true
 			player_health_changed.emit(player_hp, player_max_hp)
+			bandage_used.emit()
 			return true
 
 		# 4. Fallback to empty Secondary Hand, then Main Hand
@@ -496,9 +513,11 @@ func use_bandage() -> bool:
 			slot["count"] = int(slot.get("count", 1)) - 1
 			if slot["count"] <= 0:
 				slot.clear()
+			heap_bandage_healed = true
 			player_health_changed.emit(player_hp, player_max_hp)
 			inventory_updated.emit()
 			weapon_swapped.emit(primary_weapon, secondary_weapon)
+			bandage_used.emit()
 			return true
 
 	if secondary_hand.get("id", "") == "bandage" and int(secondary_hand.get("count", 0)) > 0:
@@ -507,9 +526,11 @@ func use_bandage() -> bool:
 		secondary_hand["count"] = int(secondary_hand.get("count", 1)) - 1
 		if secondary_hand["count"] <= 0:
 			secondary_hand.clear()
+		heap_bandage_healed = true
 		player_health_changed.emit(player_hp, player_max_hp)
 		inventory_updated.emit()
 		weapon_swapped.emit(primary_weapon, secondary_weapon)
+		bandage_used.emit()
 		return true
 
 	if main_hand.get("id", "") == "bandage" and int(main_hand.get("count", 0)) > 0:
@@ -518,12 +539,74 @@ func use_bandage() -> bool:
 		main_hand["count"] = int(main_hand.get("count", 1)) - 1
 		if main_hand["count"] <= 0:
 			main_hand.clear()
+		heap_bandage_healed = true
 		player_health_changed.emit(player_hp, player_max_hp)
 		inventory_updated.emit()
 		weapon_swapped.emit(primary_weapon, secondary_weapon)
+		bandage_used.emit()
 		return true
 
 	return false
+
+func grant_bandage(count: int = 1) -> bool:
+	if count <= 0:
+		return false
+	# Merge with existing bandage stack if present
+	for slot in backpack:
+		if slot.get("id", "") == "bandage":
+			slot["count"] = int(slot.get("count", 1)) + count
+			inventory_updated.emit()
+			return true
+	if secondary_hand.get("id", "") == "bandage":
+		secondary_hand["count"] = int(secondary_hand.get("count", 1)) + count
+		inventory_updated.emit()
+		return true
+	if main_hand.get("id", "") == "bandage":
+		main_hand["count"] = int(main_hand.get("count", 1)) + count
+		inventory_updated.emit()
+		return true
+
+	var item: Dictionary = ITEM_BANDAGE.duplicate(true)
+	item["count"] = count
+	for i in range(backpack.size()):
+		if backpack[i].is_empty():
+			backpack[i] = item
+			inventory_updated.emit()
+			return true
+
+	if secondary_hand.is_empty():
+		secondary_hand = item
+		inventory_updated.emit()
+		weapon_swapped.emit(primary_weapon, secondary_weapon)
+		return true
+	if main_hand.is_empty():
+		main_hand = item
+		inventory_updated.emit()
+		weapon_swapped.emit(primary_weapon, secondary_weapon)
+		return true
+	return false
+
+func grant_laser_blaster() -> bool:
+	var blaster: Dictionary = ITEM_BLASTER.duplicate(true)
+	var placed: bool = false
+	if secondary_hand.is_empty():
+		secondary_hand = blaster
+		placed = true
+	else:
+		for i in range(backpack.size()):
+			if backpack[i].is_empty():
+				backpack[i] = blaster
+				placed = true
+				break
+		if not placed and main_hand.is_empty():
+			main_hand = blaster
+			placed = true
+	if not placed:
+		return false
+	heap_laser_found = true
+	inventory_updated.emit()
+	weapon_swapped.emit(primary_weapon, secondary_weapon)
+	return true
 
 func set_active_grenade(g_id: String) -> void:
 	active_grenade = g_id
@@ -785,8 +868,8 @@ func save_game(slot: int = -1, custom_zone: String = "") -> bool:
 	var target_slot: int = clampi(slot if slot > 0 else current_save_slot, 1, SAVE_SLOT_COUNT)
 	current_save_slot = target_slot
 
-	var player_pos := Vector2(80.0, 750.0)
-	var respawn_pos := Vector2(80.0, 750.0)
+	var player_pos := Vector2(140.0, 515.0) if current_level_id == "the_heap" else Vector2(80.0, 750.0)
+	var respawn_pos := Vector2(140.0, 750.0) if current_level_id == "the_heap" else Vector2(80.0, 750.0)
 	var tree := get_tree()
 	if tree:
 		var player = tree.get_first_node_in_group("player")
@@ -810,18 +893,28 @@ func save_game(slot: int = -1, custom_zone: String = "") -> bool:
 
 	var zone_name := custom_zone
 	if zone_name == "":
-		if is_boss_defeated:
-			zone_name = "Crusher Titan Învins"
-		elif respawn_pos.x >= 4000.0 or player_pos.x >= 4000.0:
-			zone_name = "Arena Crusher Titan"
-		elif respawn_pos.x >= 2650.0 or player_pos.x >= 2650.0:
-			zone_name = "Prăpastia de Acid"
+		if current_level_id == "the_heap":
+			if is_boss_defeated:
+				zone_name = "The Heap — Crusher Titan Învins"
+			else:
+				zone_name = "The Heap"
 		else:
-			zone_name = "Sector 01 — Scrapyard"
+			if is_boss_defeated:
+				zone_name = "Crusher Titan Învins"
+			elif respawn_pos.x >= 4000.0 or player_pos.x >= 4000.0:
+				zone_name = "Arena Crusher Titan"
+			elif respawn_pos.x >= 2650.0 or player_pos.x >= 2650.0:
+				zone_name = "Prăpastia de Acid"
+			else:
+				zone_name = "Sector 01 — Scrapyard"
 
 	var payload: Dictionary = {
-		"version": 1,
+		"version": 2,
 		"slot": target_slot,
+		"level_id": current_level_id,
+		"unlocked_zones": unlocked_zones.duplicate(),
+		"heap_bandage_healed": heap_bandage_healed,
+		"heap_laser_found": heap_laser_found,
 		"saved_at": Time.get_datetime_string_from_system(false, true),
 		"saved_unix": int(Time.get_unix_time_from_system()),
 		"zone_name": zone_name,
@@ -865,15 +958,21 @@ func set_difficulty_tier(tier_idx: int) -> void:
 	difficulty_fall_multiplier = float(tier.get("fall_mult", 1.0))
 	difficulty_changed.emit(difficulty_name, difficulty_multiplier)
 
-func start_new_game(slot: int = -1, tier_idx: int = -1) -> void:
+func start_new_game(slot_index: int = -1, level_id: String = "tutorial", tier_idx: int = -1) -> void:
 	if tier_idx >= 0:
 		set_difficulty_tier(tier_idx)
-	current_save_slot = clampi(slot if slot > 0 else get_first_empty_save_slot(), 1, SAVE_SLOT_COUNT)
+	current_level_id = level_id if level_id in ["tutorial", "the_heap"] else "tutorial"
+	current_save_slot = clampi(slot_index if slot_index > 0 else get_first_empty_save_slot(), 1, SAVE_SLOT_COUNT)
 	pending_load_data.clear()
 	reset_run_state()
-	save_game(current_save_slot, "Sector 01 — Scrapyard")
+	var init_zone := "The Heap" if current_level_id == "the_heap" else "Sector 01 — Scrapyard"
+	save_game(current_save_slot, init_zone)
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	var target_scene := "res://scenes/main_the_heap.tscn" if current_level_id == "the_heap" else "res://scenes/main.tscn"
+	get_tree().change_scene_to_file(target_scene)
+
+func start_the_heap(slot_index: int = -1, tier_idx: int = -1) -> void:
+	start_new_game(slot_index, "the_heap", tier_idx)
 
 func load_game(slot: int) -> bool:
 	var data := get_save_slot_info(slot)
@@ -881,6 +980,22 @@ func load_game(slot: int) -> bool:
 		return false
 
 	current_save_slot = clampi(slot, 1, SAVE_SLOT_COUNT)
+	current_level_id = str(data.get("level_id", "tutorial"))
+	if current_level_id not in ["tutorial", "the_heap"]:
+		current_level_id = "tutorial"
+	heap_bandage_healed = bool(data.get("heap_bandage_healed", false))
+	heap_laser_found = bool(data.get("heap_laser_found", false))
+	unlocked_zones = ["the_heap"]
+	var raw_zones = data.get("unlocked_zones", [])
+	if raw_zones is Array and not raw_zones.is_empty():
+		var cleaned_zones: Array[String] = []
+		for z in raw_zones:
+			var zs := str(z)
+			if zs != "" and zs not in cleaned_zones:
+				cleaned_zones.append(zs)
+		if not cleaned_zones.is_empty():
+			unlocked_zones = cleaned_zones
+
 	is_boss_fight_active = false
 	clear_inventory_checkpoint()
 
@@ -897,17 +1012,19 @@ func load_game(slot: int) -> bool:
 	backpack = _sanitize_backpack(data.get("backpack", []))
 	active_grenade = str(data.get("active_grenade", "frag"))
 
-	var p_pos = data.get("player_pos", {"x": 80.0, "y": 750.0})
-	var r_pos = data.get("respawn_pos", {"x": 80.0, "y": 750.0})
+	var default_x: float = 140.0 if current_level_id == "the_heap" else 80.0
+	var p_pos = data.get("player_pos", {"x": default_x, "y": 750.0})
+	var r_pos = data.get("respawn_pos", {"x": default_x, "y": 750.0})
 	pending_load_data = {
-		"player_pos": Vector2(float(p_pos.get("x", 80.0)), float(p_pos.get("y", 750.0))),
-		"respawn_pos": Vector2(float(r_pos.get("x", 80.0)), float(r_pos.get("y", 750.0)))
+		"player_pos": Vector2(float(p_pos.get("x", default_x)), float(p_pos.get("y", 750.0))),
+		"respawn_pos": Vector2(float(r_pos.get("x", default_x)), float(r_pos.get("y", 750.0)))
 	}
 
 	inventory_updated.emit()
 	weapon_swapped.emit(primary_weapon, secondary_weapon)
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	var target_scene := "res://scenes/main_the_heap.tscn" if current_level_id == "the_heap" else "res://scenes/main.tscn"
+	get_tree().change_scene_to_file(target_scene)
 	return true
 
 func return_to_main_menu(save_before_exit: bool = true) -> void:
@@ -920,6 +1037,8 @@ func return_to_main_menu(save_before_exit: bool = true) -> void:
 func reset_run_state() -> void:
 	is_boss_fight_active = false
 	is_boss_defeated = false
+	heap_bandage_healed = false
+	heap_laser_found = false
 	clear_inventory_checkpoint()
 	player_hp = player_max_hp
 	player_ep = player_max_ep
@@ -927,23 +1046,29 @@ func reset_run_state() -> void:
 	ep_regen_delay = 0.0
 	shield_regen_timer = 0.0
 	active_grenade = "frag"
-	main_hand = {"id": "pan", "name": "Cyber Frying Pan", "type": "melee", "icon": "cyber_pan_32x32"}
-	secondary_hand = {"id": "blaster", "name": "Laser Blaster", "type": "ranged", "icon": "laser_blaster_arm_32x32"}
-	backpack = [
-		{"id": "bat", "name": "Reinforced Bat", "type": "melee", "icon": "metal_bat_32x32"},
-		{"id": "flamethrower", "name": "Flamethrower", "type": "ranged", "icon": "flamethrower_32x32"},
-		{"id": "frag", "name": "Frag Grenades", "type": "grenade", "icon": "grenade_frag_32x32", "count": 3},
-		{"id": "emp", "name": "EMP Grenades", "type": "grenade", "icon": "grenade_emp_32x32", "count": 2},
-		{"id": "cryo", "name": "Cryo Grenades", "type": "grenade", "icon": "grenade_cryo_32x32", "count": 2},
-		{"id": "fire", "name": "Thermite Grenades", "type": "grenade", "icon": "grenade_fire_32x32", "count": 2},
-		{"id": "shield_chip", "name": "Aegis Module", "type": "upgrade", "icon": "aegis_shield_32x32"},
-		{},
-		{}
-	]
+	if current_level_id == "the_heap":
+		main_hand = {}
+		secondary_hand = {}
+		backpack = [{}, {}, {}, {}, {}, {}, {}, {}, {}]
+	else:
+		main_hand = {"id": "pan", "name": "Cyber Frying Pan", "type": "melee", "icon": "cyber_pan_32x32"}
+		secondary_hand = {"id": "blaster", "name": "Laser Blaster", "type": "ranged", "icon": "laser_blaster_arm_32x32"}
+		backpack = [
+			{"id": "bat", "name": "Reinforced Bat", "type": "melee", "icon": "metal_bat_32x32"},
+			{"id": "flamethrower", "name": "Flamethrower", "type": "ranged", "icon": "flamethrower_32x32"},
+			{"id": "frag", "name": "Frag Grenades", "type": "grenade", "icon": "grenade_frag_32x32", "count": 3},
+			{"id": "emp", "name": "EMP Grenades", "type": "grenade", "icon": "grenade_emp_32x32", "count": 2},
+			{"id": "cryo", "name": "Cryo Grenades", "type": "grenade", "icon": "grenade_cryo_32x32", "count": 2},
+			{"id": "fire", "name": "Thermite Grenades", "type": "grenade", "icon": "grenade_fire_32x32", "count": 2},
+			{"id": "shield_chip", "name": "Aegis Module", "type": "upgrade", "icon": "aegis_shield_32x32"},
+			{},
+			{}
+		]
 	player_health_changed.emit(player_hp, player_max_hp)
 	player_energy_changed.emit(player_ep, player_max_ep)
 	player_shield_changed.emit(player_shield, player_max_shield)
 	inventory_updated.emit()
+	weapon_swapped.emit(primary_weapon, secondary_weapon)
 
 func get_scaled_enemy_damage(base_damage: float) -> float:
 	return base_damage * difficulty_damage_multiplier

@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://cxdw1mryevnb2"]
+
+[ext_resource type="Script" uid="uid://ffqchm2623tl" path="res://scripts/enemy_mini_crawler.gd" id="1_mini"]
+[ext_resource type="Texture2D" uid="uid://d4bjv4mjnss6a" path="res://assets/enemy_scrap_crawler_strip4.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(16, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(20, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dmg"]
+size = Vector2(20, 12)
+
+[node name="EnemyMiniCrawler" type="CharacterBody2D" unique_id=869632567]
+collision_layer = 8
+script = ExtResource("1_mini")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=778661090]
+scale = Vector2(0.68, 0.68)
+texture = ExtResource("2_tex")
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1808301112]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=513127311 groups=["enemies"]]
+collision_layer = 8
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=2121943417]
+position = Vector2(0, 3)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="DamageArea" type="Area2D" parent="." unique_id=383792666]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea" unique_id=139741682]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_dmg")

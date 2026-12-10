@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://player_scene_01"]
+[gd_scene format=3 uid="uid://dcmkfteka3jx8"]
 
-[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
-[ext_resource type="Texture2D" path="res://assets/robot_standard_idle_strip4.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://bbsj3sb52h61" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Texture2D" uid="uid://cjdw7ouvu2aip" path="res://assets/robot_standard_idle_strip4.png" id="2_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
 size = Vector2(18, 28)
@@ -9,46 +9,44 @@ size = Vector2(18, 28)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
 size = Vector2(28, 28)
 
-[node name="Player" type="CharacterBody2D"]
+[node name="Player" type="CharacterBody2D" unique_id=141412260]
 collision_layer = 2
-collision_mask = 1
 script = ExtResource("1_player")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=770977930]
 texture = ExtResource("2_sprite")
 hframes = 4
 
-[node name="WeaponSprite" type="Sprite2D" parent="."]
+[node name="WeaponSprite" type="Sprite2D" parent="." unique_id=87928694]
 visible = false
 position = Vector2(10, 0)
 
-[node name="ShieldSprite" type="Sprite2D" parent="."]
+[node name="ShieldSprite" type="Sprite2D" parent="." unique_id=107089126]
 visible = false
 position = Vector2(16, 0)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=764127151]
 shape = SubResource("RectangleShape2D_box")
 
-[node name="MeleeHitbox" type="Area2D" parent="."]
+[node name="MeleeHitbox" type="Area2D" parent="." unique_id=15738760]
 position = Vector2(16, 0)
 collision_layer = 4
 collision_mask = 8
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeHitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeHitbox" unique_id=1003810352]
 shape = SubResource("RectangleShape2D_hitbox")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1663231778]
 limit_left = 0
 limit_top = 0
 limit_right = 5200
 limit_bottom = 900
 position_smoothing_enabled = true
 
-[node name="DashParticles" type="CPUParticles2D" parent="."]
+[node name="DashParticles" type="CPUParticles2D" parent="." unique_id=2130317674]
 emitting = false
 amount = 18
 lifetime = 0.25
-local_coords = false
 direction = Vector2(-1, 0)
 spread = 20.0
 gravity = Vector2(0, 30)

@@ -25,11 +25,17 @@ enum State {
 }
 var current_state: State = State.DORMANT
 
-const ARENA_LEFT: float = 4150.0
-const ARENA_RIGHT: float = 5100.0
-const FLOOR_Y: float = 780.0
-const BOSS_STANDING_Y: float = 721.0 # 780 - 59 (sprite feet offset)
-const BOSS_CHECKPOINT: Vector2 = Vector2(4060, 750)
+@export var arena_left: float = 4150.0
+@export var arena_right: float = 5100.0
+@export var floor_y: float = 780.0
+@export var boss_standing_y: float = 721.0 # floor_y - 59 (sprite feet offset)
+@export var trigger_x: float = 4180.0
+@export var dormant_pos: Vector2 = Vector2(4650, 240):
+	set(val):
+		dormant_pos = val
+		if is_inside_tree() and current_state == State.DORMANT:
+			global_position = dormant_pos
+@export var boss_checkpoint: Vector2 = Vector2(4060, 750)
 
 var state_timer: float = 0.0
 var state_duration: float = 1.0
@@ -110,7 +116,7 @@ func _enter_dormant_ambush() -> void:
 	slam_target_xs.clear()
 	if compactor_piston:
 		compactor_piston.visible = false
-	global_position = Vector2(4650.0, 240.0)
+	global_position = dormant_pos
 	velocity = Vector2.ZERO
 	if sprite:
 		sprite.modulate = Color(1, 1, 1, 0.0)
@@ -129,7 +135,7 @@ func activate_boss(player: Node2D) -> void:
 	intro_stage = 0
 	state_duration = 2.6
 	state_timer = state_duration
-	global_position = Vector2(4650.0, 240.0)
+	global_position = dormant_pos
 	velocity = Vector2.ZERO
 	if sprite:
 		sprite.modulate = Color(1, 1, 1, 0.0)
@@ -145,12 +151,12 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(player_ref):
 		player_ref = get_tree().get_first_node_in_group("player")
 
-	# 1. DORMANT AMBUSH TRIGGER: Activate when player enters the Boss Arena (x >= 4180)
+	# 1. DORMANT AMBUSH TRIGGER: Activate when player enters the Boss Arena (x >= trigger_x)
 	if current_state == State.DORMANT:
 		if player_ref:
-			if player_ref.global_position.x >= 4180.0:
+			if player_ref.global_position.x >= trigger_x:
 				if "respawn_position" in player_ref:
-					player_ref.respawn_position = BOSS_CHECKPOINT
+					player_ref.respawn_position = boss_checkpoint
 				activate_boss(player_ref)
 				GameManager.save_game(GameManager.current_save_slot, "Arena Crusher Titan")
 		queue_redraw()
@@ -161,16 +167,16 @@ func _physics_process(dt: float) -> void:
 		return
 
 	# Reset fight cleanly if player died and respawned outside the arena
-	if player_ref and player_ref.global_position.x < 4110.0:
+	if player_ref and player_ref.global_position.x < arena_left - 40.0:
 		_enter_dormant_ambush()
 		return
 
 	# Keep player inside the locked Boss Arena during the encounter
 	if player_ref:
-		if player_ref.global_position.x < ARENA_LEFT + 14.0:
-			player_ref.global_position.x = ARENA_LEFT + 14.0
-		elif player_ref.global_position.x > ARENA_RIGHT - 14.0:
-			player_ref.global_position.x = ARENA_RIGHT - 14.0
+		if player_ref.global_position.x < arena_left + 14.0:
+			player_ref.global_position.x = arena_left + 14.0
+		elif player_ref.global_position.x > arena_right - 14.0:
+			player_ref.global_position.x = arena_right - 14.0
 
 	# Status effects on Boss
 	var speed_mult: float = 1.0
@@ -241,28 +247,28 @@ func _process_intro(dt: float) -> void:
 		sprite.modulate = Color(1, 1, 1, 1)
 		sprite.frame = 1
 		var drop_t = clamp((elapsed - 0.85) / 0.5, 0.0, 1.0)
-		global_position.y = lerpf(240.0, BOSS_STANDING_Y, drop_t * drop_t)
+		global_position.y = lerpf(dormant_pos.y, boss_standing_y, drop_t * drop_t)
 		if drop_t >= 1.0 and intro_stage == 1:
 			_trigger_intro_landing_impact()
 	else:
 		# Stage 2: Titanic Landing Roar & Steam Vent
 		if intro_stage < 2:
 			_trigger_intro_landing_impact()
-		global_position.y = BOSS_STANDING_Y
+		global_position.y = boss_standing_y
 		sprite.frame = 1 if fmod(elapsed * 8.0, 2.0) > 1.0 else 2
 
 	if state_timer <= 0.0:
-		global_position.y = BOSS_STANDING_Y
+		global_position.y = boss_standing_y
 		sprite.modulate = Color(1, 1, 1, 1)
 		_enter_stalk_state(1.2)
 
 func _trigger_intro_landing_impact() -> void:
 	intro_stage = 2
-	global_position.y = BOSS_STANDING_Y
+	global_position.y = boss_standing_y
 	if player_ref and player_ref.has_method("add_camera_shake"):
 		player_ref.add_camera_shake(13.0, 0.55)
-	_spawn_explosion_fx("frag", Vector2(global_position.x - 28.0, FLOOR_Y - 6.0))
-	_spawn_explosion_fx("frag", Vector2(global_position.x + 28.0, FLOOR_Y - 6.0))
+	_spawn_explosion_fx("frag", Vector2(global_position.x - 28.0, floor_y - 6.0))
+	_spawn_explosion_fx("frag", Vector2(global_position.x + 28.0, floor_y - 6.0))
 
 func _enter_stalk_state(duration: float = 1.6) -> void:
 	current_state = State.STALK
@@ -275,7 +281,7 @@ func _process_stalk(dt: float, speed_mult: float) -> void:
 	if not is_on_floor():
 		velocity.y += 980.0 * dt
 	else:
-		global_position.y = BOSS_STANDING_Y
+		global_position.y = boss_standing_y
 
 	if player_ref:
 		var dx = player_ref.global_position.x - global_position.x
@@ -295,7 +301,7 @@ func _process_stalk(dt: float, speed_mult: float) -> void:
 				player_ref.take_damage(GameManager.get_scaled_enemy_damage(18.0), float(facing_direction))
 
 	move_and_slide()
-	global_position.x = clamp(global_position.x, ARENA_LEFT + 55.0, ARENA_RIGHT - 55.0)
+	global_position.x = clamp(global_position.x, arena_left + 55.0, arena_right - 55.0)
 
 	# Heavy mechanical walk animation & footstep tremors
 	if abs(velocity.x) > 10.0:
@@ -341,14 +347,14 @@ func _start_telegraph_slam() -> void:
 	sprite.frame = 1 # Arm raised commanding ceiling crusher
 	slam_target_xs.clear()
 	var px = player_ref.global_position.x if player_ref else global_position.x - 160.0
-	px = clamp(px, ARENA_LEFT + 70.0, ARENA_RIGHT - 70.0)
+	px = clamp(px, arena_left + 70.0, arena_right - 70.0)
 	slam_target_xs.append(px)
 
 	# Phase 2 drops a SECOND hydraulic crusher simultaneously offset toward player movement!
 	if phase == 2:
-		var offset_x = clamp(px + (165.0 * facing_direction), ARENA_LEFT + 70.0, ARENA_RIGHT - 70.0)
+		var offset_x = clamp(px + (165.0 * facing_direction), arena_left + 70.0, arena_right - 70.0)
 		if abs(offset_x - px) < 90.0:
-			offset_x = clamp(px - (165.0 * facing_direction), ARENA_LEFT + 70.0, ARENA_RIGHT - 70.0)
+			offset_x = clamp(px - (165.0 * facing_direction), arena_left + 70.0, arena_right - 70.0)
 		slam_target_xs.append(offset_x)
 
 func _process_telegraph_slam(_dt: float) -> void:
@@ -356,7 +362,7 @@ func _process_telegraph_slam(_dt: float) -> void:
 	# Subtle tracking during the first 0.55s of telegraph, then locks in place so player can dodge!
 	var elapsed = state_duration - state_timer
 	if elapsed < 0.55 and player_ref and not slam_target_xs.is_empty():
-		slam_target_xs[0] = lerpf(slam_target_xs[0], clamp(player_ref.global_position.x, ARENA_LEFT + 70.0, ARENA_RIGHT - 70.0), 0.15)
+		slam_target_xs[0] = lerpf(slam_target_xs[0], clamp(player_ref.global_position.x, arena_left + 70.0, arena_right - 70.0), 0.15)
 	if state_timer <= 0.0:
 		_execute_slam()
 
@@ -364,7 +370,7 @@ func _execute_slam() -> void:
 	current_state = State.SLAM_ACTIVE
 	state_duration = 0.65
 	state_timer = state_duration
-	piston_current_y = FLOOR_Y - 80.0
+	piston_current_y = floor_y - 80.0
 
 	if compactor_piston and not slam_target_xs.is_empty():
 		compactor_piston.visible = true
@@ -375,10 +381,10 @@ func _execute_slam() -> void:
 
 	# Spawn impact FX and check if player is inside any crusher zone (50% Max HP damage!)
 	for tx in slam_target_xs:
-		_spawn_explosion_fx("frag", Vector2(tx, FLOOR_Y - 12.0))
+		_spawn_explosion_fx("frag", Vector2(tx, floor_y - 12.0))
 		if player_ref:
 			var dist_x = abs(player_ref.global_position.x - tx)
-			var dist_y = abs(player_ref.global_position.y - (FLOOR_Y - 24.0))
+			var dist_y = abs(player_ref.global_position.y - (floor_y - 24.0))
 			if dist_x <= 56.0 and dist_y <= 85.0:
 				var kb = 1.0 if player_ref.global_position.x >= tx else -1.0
 				if player_ref.has_method("take_damage"):
@@ -388,7 +394,7 @@ func _process_slam_active(_dt: float) -> void:
 	if compactor_piston and not slam_target_xs.is_empty():
 		var t = 1.0 - clamp(state_timer / state_duration, 0.0, 1.0)
 		var retract = 0.0 if t < 0.45 else ((t - 0.45) / 0.55) * 180.0
-		compactor_piston.global_position = Vector2(slam_target_xs[0], (FLOOR_Y - 80.0) - retract)
+		compactor_piston.global_position = Vector2(slam_target_xs[0], (floor_y - 80.0) - retract)
 	if state_timer <= 0.0:
 		if compactor_piston:
 			compactor_piston.visible = false
@@ -421,7 +427,7 @@ func _execute_shockwave() -> void:
 	var wave_spd = 360.0 if phase == 2 else 300.0
 	shockwaves.append({"x": global_position.x - 36.0, "dir": -1.0, "speed": wave_spd, "w": 32.0, "h": 38.0, "hit": false})
 	shockwaves.append({"x": global_position.x + 36.0, "dir": 1.0, "speed": wave_spd, "w": 32.0, "h": 38.0, "hit": false})
-	_spawn_explosion_fx("emp", Vector2(global_position.x, FLOOR_Y - 8.0))
+	_spawn_explosion_fx("emp", Vector2(global_position.x, floor_y - 8.0))
 
 func _process_shockwave_active(_dt: float) -> void:
 	if state_timer <= 0.0:
@@ -436,13 +442,13 @@ func _update_shockwaves(dt: float) -> void:
 		if player_ref and not sw["hit"]:
 			var px = player_ref.global_position.x
 			var py = player_ref.global_position.y
-			if abs(px - sw["x"]) <= 24.0 and py >= (FLOOR_Y - sw["h"] - 8.0):
+			if abs(px - sw["x"]) <= 24.0 and py >= (floor_y - sw["h"] - 8.0):
 				sw["hit"] = true
 				if player_ref.has_method("take_damage"):
 					player_ref.take_damage(GameManager.get_scaled_enemy_damage(24.0), sw["dir"])
 				player_ref.velocity.y = -250.0
 
-		if sw["x"] < ARENA_LEFT - 20.0 or sw["x"] > ARENA_RIGHT + 20.0:
+		if sw["x"] < arena_left - 20.0 or sw["x"] > arena_right + 20.0:
 			shockwaves.remove_at(i)
 
 # --- ATTACK 3: MOLTEN SCRAP MORTAR BARRAGE (Arced bombs with floor bullseye landing circles!) ---
@@ -467,17 +473,17 @@ func _execute_mortar_barrage() -> void:
 		player_ref.add_camera_shake(6.5, 0.25)
 
 	var num_bombs = 5 if phase == 2 else 3
-	var center_target = player_ref.global_position.x if player_ref else (ARENA_LEFT + ARENA_RIGHT) * 0.5
+	var center_target = player_ref.global_position.x if player_ref else (arena_left + arena_right) * 0.5
 	var spacing = 125.0
 
 	for i in range(num_bombs):
 		var offset = (float(i) - float(num_bombs - 1) * 0.5) * spacing + randf_range(-22.0, 22.0)
-		var tx = clamp(center_target + offset, ARENA_LEFT + 60.0, ARENA_RIGHT - 60.0)
+		var tx = clamp(center_target + offset, arena_left + 60.0, arena_right - 60.0)
 		var start_pos = global_position + Vector2(0, -45.0)
 		var flight_time = 1.15 + float(i) * 0.14
 		var g = 680.0
 		var vx = (tx - start_pos.x) / flight_time
-		var vy = ((FLOOR_Y - 10.0 - start_pos.y) - 0.5 * g * flight_time * flight_time) / flight_time
+		var vy = ((floor_y - 10.0 - start_pos.y) - 0.5 * g * flight_time * flight_time) / flight_time
 		mortars.append({
 			"pos": start_pos,
 			"vel": Vector2(vx, vy),
@@ -495,8 +501,8 @@ func _update_mortars(dt: float) -> void:
 		m["vel"].y += m["grav"] * dt
 		m["pos"] += m["vel"] * dt
 
-		if m["pos"].y >= FLOOR_Y - 8.0:
-			var impact_pos = Vector2(m["pos"].x, FLOOR_Y - 8.0)
+		if m["pos"].y >= floor_y - 8.0:
+			var impact_pos = Vector2(m["pos"].x, floor_y - 8.0)
 			_spawn_explosion_fx("fire" if phase == 2 else "frag", impact_pos)
 			if player_ref and player_ref.global_position.distance_to(impact_pos) <= 58.0:
 				var kb = 1.0 if player_ref.global_position.x >= impact_pos.x else -1.0
@@ -543,8 +549,8 @@ func _process_rocket_charge(dt: float, speed_mult: float) -> void:
 			player_ref.velocity = Vector2(facing_direction * 280.0, -240.0)
 
 	# Check Wall Crash at Arena Boundaries!
-	var hit_left_wall = (facing_direction < 0 and global_position.x <= ARENA_LEFT + 62.0)
-	var hit_right_wall = (facing_direction > 0 and global_position.x >= ARENA_RIGHT - 62.0)
+	var hit_left_wall = (facing_direction < 0 and global_position.x <= arena_left + 62.0)
+	var hit_right_wall = (facing_direction > 0 and global_position.x >= arena_right - 62.0)
 
 	if hit_left_wall or hit_right_wall or is_on_wall() or state_timer <= 0.0:
 		velocity.x = -facing_direction * 90.0
@@ -694,23 +700,23 @@ func _draw() -> void:
 
 	# 0. Dormant Ambush Floor Marker
 	if current_state == State.DORMANT:
-		var floor_pt = to_local(Vector2(4650.0, FLOOR_Y))
+		var floor_pt = to_local(Vector2(dormant_pos.x, floor_y))
 		var pulse = 0.4 + 0.3 * sin(t_sec * 4.0)
 		draw_arc(floor_pt, 48.0, PI, TAU, 24, Color(1.0, 0.3, 0.1, pulse), 2.0)
 		return
 
-	# 1. Arena Lockdown Energy Gates (Left x=4150, Right x=5100)
+	# 1. Arena Lockdown Energy Gates
 	if current_state != State.DEFEATED:
-		for gate_x in [ARENA_LEFT, ARENA_RIGHT]:
-			var g_top = to_local(Vector2(gate_x, FLOOR_Y - 260.0))
-			var g_bot = to_local(Vector2(gate_x, FLOOR_Y))
+		for gate_x in [arena_left, arena_right]:
+			var g_top = to_local(Vector2(gate_x, floor_y - 260.0))
+			var g_bot = to_local(Vector2(gate_x, floor_y))
 			var gate_alpha = 0.55 + 0.25 * sin(t_sec * 10.0)
 			draw_line(g_top, g_bot, Color(1.0, 0.25, 0.15, gate_alpha * 0.5), 8.0)
 			draw_line(g_top, g_bot, Color(1.0, 0.65, 0.2, gate_alpha), 2.5)
 
 	# 2. INTRO SKY-DROP WARNING ZONE
 	if current_state == State.INTRO and intro_stage == 0:
-		var drop_pt = to_local(Vector2(4650.0, FLOOR_Y))
+		var drop_pt = to_local(Vector2(dormant_pos.x, floor_y))
 		var pulse = 0.5 + 0.45 * sin(t_sec * 18.0)
 		draw_rect(Rect2(drop_pt + Vector2(-70, -14), Vector2(140, 14)), Color(1.0, 0.15, 0.1, pulse), true)
 		draw_line(drop_pt + Vector2(0, -520), drop_pt, Color(1.0, 0.2, 0.2, 0.85), 3.0)
@@ -721,7 +727,7 @@ func _draw() -> void:
 	if current_state == State.TELEGRAPH_SLAM or current_state == State.SLAM_ACTIVE:
 		var progress = 1.0 - clamp(state_timer / max(state_duration, 0.01), 0.0, 1.0)
 		for tx in slam_target_xs:
-			var zone_center = to_local(Vector2(tx, FLOOR_Y))
+			var zone_center = to_local(Vector2(tx, floor_y))
 			var zw = 110.0
 			var zh = 22.0
 			var rect = Rect2(zone_center + Vector2(-zw * 0.5, -zh), Vector2(zw, zh))
@@ -749,7 +755,7 @@ func _draw() -> void:
 			draw_string(font, Vector2(-85, -72), "! SEISMIC WAVE - JUMP !", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.3, 0.95, 1.0, 1.0))
 
 	for sw in shockwaves:
-		var sw_pt = to_local(Vector2(sw["x"], FLOOR_Y))
+		var sw_pt = to_local(Vector2(sw["x"], floor_y))
 		var h = sw["h"]
 		var d = sw["dir"]
 		var poly = PackedVector2Array([
@@ -767,7 +773,7 @@ func _draw() -> void:
 
 	for m in mortars:
 		var b_pt = to_local(m["pos"])
-		var t_pt = to_local(Vector2(m["target_x"], FLOOR_Y - 2.0))
+		var t_pt = to_local(Vector2(m["target_x"], floor_y - 2.0))
 		# Floor landing bullseye
 		draw_arc(t_pt, 36.0, 0.0, TAU, 20, Color(1.0, 0.35, 0.1, 0.85), 2.0)
 		draw_circle(t_pt, 12.0 + 6.0 * sin(t_sec * 16.0), Color(1.0, 0.6, 0.1, 0.45))

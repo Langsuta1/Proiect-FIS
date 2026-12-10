@@ -251,7 +251,7 @@ func _build_ui() -> void:
 	var side_vbox = VBoxContainer.new()
 	side_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	side_vbox.add_theme_constant_override("separation", 7)
+	side_vbox.add_theme_constant_override("separation", 5)
 	side_margin.add_child(side_vbox)
 
 	var nav_lbl = Label.new()
@@ -271,7 +271,7 @@ func _build_ui() -> void:
 		var t_btn = Button.new()
 		t_btn.text = tab_names[i]
 		t_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		t_btn.custom_minimum_size = Vector2(0, 32)
+		t_btn.custom_minimum_size = Vector2(0, 29)
 		var idx = i
 		t_btn.pressed.connect(func(): _switch_tab(idx))
 		side_vbox.add_child(t_btn)
@@ -289,35 +289,42 @@ func _build_ui() -> void:
 
 	var btn_resume = Button.new()
 	btn_resume.text = "▶ CONTINUĂ JOCUL"
-	btn_resume.custom_minimum_size = Vector2(0, 32)
+	btn_resume.custom_minimum_size = Vector2(0, 30)
 	_style_button(btn_resume, Color(0.08, 0.36, 0.26), Color(0.16, 0.85, 0.55), Color(0.12, 0.48, 0.34), Color(0.85, 1.0, 0.92), 11)
 	btn_resume.pressed.connect(close_pause_menu)
 	side_vbox.add_child(btn_resume)
 
+	var btn_world_map = Button.new()
+	btn_world_map.text = "🗺️ HARTA LUMII [M]"
+	btn_world_map.custom_minimum_size = Vector2(0, 27)
+	_style_button(btn_world_map, Color(0.08, 0.22, 0.34), Color(0.22, 0.85, 1.0), Color(0.12, 0.32, 0.48), Color(0.88, 0.98, 1.0), 10)
+	btn_world_map.pressed.connect(_on_world_map_pressed)
+	side_vbox.add_child(btn_world_map)
+
 	var btn_checkpoint = Button.new()
 	btn_checkpoint.text = "↺ LA CHECKPOINT"
-	btn_checkpoint.custom_minimum_size = Vector2(0, 28)
+	btn_checkpoint.custom_minimum_size = Vector2(0, 26)
 	_style_button(btn_checkpoint, Color(0.12, 0.18, 0.28), Color(0.25, 0.55, 0.85), Color(0.18, 0.28, 0.42), Color(0.85, 0.92, 1.0), 10)
 	btn_checkpoint.pressed.connect(_on_respawn_checkpoint_pressed)
 	side_vbox.add_child(btn_checkpoint)
 
 	var btn_restart = Button.new()
 	btn_restart.text = "⟳ RESETEAZĂ NIVELUL"
-	btn_restart.custom_minimum_size = Vector2(0, 28)
+	btn_restart.custom_minimum_size = Vector2(0, 26)
 	_style_button(btn_restart, Color(0.28, 0.18, 0.08), Color(0.95, 0.6, 0.15), Color(0.4, 0.26, 0.1), Color(1.0, 0.9, 0.7), 10)
 	btn_restart.pressed.connect(func(): _prompt_difficulty_reset(GameManager.difficulty_index, true))
 	side_vbox.add_child(btn_restart)
 
 	var btn_main_menu = Button.new()
 	btn_main_menu.text = "💾 SALVEAZĂ & MENIU"
-	btn_main_menu.custom_minimum_size = Vector2(0, 28)
+	btn_main_menu.custom_minimum_size = Vector2(0, 26)
 	_style_button(btn_main_menu, Color(0.18, 0.1, 0.22), Color(0.75, 0.35, 0.92), Color(0.26, 0.14, 0.32), Color(0.95, 0.88, 1.0), 10)
 	btn_main_menu.pressed.connect(func(): GameManager.return_to_main_menu(true))
 	side_vbox.add_child(btn_main_menu)
 
 	var btn_quit = Button.new()
 	btn_quit.text = "✖ IEȘIRE DIN JOC"
-	btn_quit.custom_minimum_size = Vector2(0, 28)
+	btn_quit.custom_minimum_size = Vector2(0, 26)
 	_style_button(btn_quit, Color(0.28, 0.1, 0.12), Color(0.88, 0.25, 0.28), Color(0.42, 0.14, 0.16), Color(1.0, 0.82, 0.82), 10)
 	btn_quit.pressed.connect(func(): get_tree().quit())
 	side_vbox.add_child(btn_quit)
@@ -923,6 +930,14 @@ func _on_warning_cancelled() -> void:
 	pending_difficulty_idx = -1
 	warning_overlay.visible = false
 	_refresh_difficulty_ui()
+
+func _on_world_map_pressed() -> void:
+	close_pause_menu()
+	var hud = get_tree().get_first_node_in_group("hud")
+	if hud and hud.has_method("open_world_map"):
+		hud.open_world_map()
+	elif hud and hud.has_method("toggle_world_map"):
+		hud.toggle_world_map()
 
 func _on_respawn_checkpoint_pressed() -> void:
 	var player = get_tree().get_first_node_in_group("player")

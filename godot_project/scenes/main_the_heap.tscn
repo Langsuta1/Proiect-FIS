@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://donvxvgy6ia2s"]
+
+[ext_resource type="PackedScene" path="res://scenes/the_heap.tscn" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://ci5w5haks2cyr" path="res://scenes/hud.tscn" id="2_hud"]
+
+[node name="MainTheHeap" type="Node" unique_id=492265748]
+
+[node name="TheHeap" parent="." unique_id=2106864123 instance=ExtResource("1_level")]
+
+[node name="HUD" parent="." unique_id=17955110 instance=ExtResource("2_hud")]

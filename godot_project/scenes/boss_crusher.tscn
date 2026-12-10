@@ -1,8 +1,8 @@
-[gd_scene load_steps=6 format=3 uid="uid://boss_v3_safe"]
+[gd_scene format=3 uid="uid://c0v71od85a1kw"]
 
-[ext_resource type="Script" path="res://scripts/boss_crusher.gd" id="1_boss"]
-[ext_resource type="Texture2D" path="res://assets/boss_crusher_titan_strip4.png" id="2_crusher_tex"]
-[ext_resource type="Texture2D" path="res://assets/boss_compactor_piston_80x160.png" id="3_piston_tex"]
+[ext_resource type="Script" uid="uid://bmh84xqtt6eal" path="res://scripts/boss_crusher.gd" id="1_boss"]
+[ext_resource type="Texture2D" uid="uid://dvye2y85tu0d6" path="res://assets/boss_crusher_titan_strip4.png" id="2_crusher_tex"]
+[ext_resource type="Texture2D" uid="uid://bleg7j7qpmdm3" path="res://assets/boss_compactor_piston_80x160.png" id="3_piston_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_boss"]
 size = Vector2(80, 108)
@@ -10,32 +10,31 @@ size = Vector2(80, 108)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
 size = Vector2(92, 114)
 
-[node name="BossCrusher" type="CharacterBody2D" groups=["boss", "enemies"]]
+[node name="BossCrusher" type="CharacterBody2D" unique_id=334172275 groups=["boss", "enemies"]]
 collision_layer = 8
-collision_mask = 1
 script = ExtResource("1_boss")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2146217546]
 texture = ExtResource("2_crusher_tex")
 hframes = 4
 
-[node name="CompactorPiston" type="Sprite2D" parent="."]
+[node name="CompactorPiston" type="Sprite2D" parent="." unique_id=1164710814]
 visible = false
 z_index = 15
 texture = ExtResource("3_piston_tex")
 
-[node name="TelegraphZone" type="ColorRect" parent="."]
+[node name="TelegraphZone" type="ColorRect" parent="." unique_id=819080270]
 visible = false
 color = Color(0.9, 0.2, 0.2, 0.5)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2128282856]
 position = Vector2(0, 5)
 shape = SubResource("RectangleShape2D_boss")
 
-[node name="Hurtbox" type="Area2D" parent="." groups=["boss", "enemies"]]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=804002136 groups=["boss", "enemies"]]
 collision_layer = 8
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1937433605]
 position = Vector2(0, 4)
 shape = SubResource("RectangleShape2D_hurt")

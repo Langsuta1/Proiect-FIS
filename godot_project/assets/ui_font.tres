@@ -1,8 +1,5 @@
-[gd_resource type="SystemFont" format=3]
+[gd_resource type="SystemFont" format=3 uid="uid://bu1qdwftx7ind"]
 
 [resource]
 font_names = PackedStringArray("Bahnschrift", "Segoe UI", "Roboto", "Inter", "Arial", "sans-serif")
 font_weight = 500
-antialiasing = 1
-hinting = 1
-subpixel_positioning = 1

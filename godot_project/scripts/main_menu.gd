@@ -24,7 +24,8 @@ var embers: Array = []
 # UI References
 var btn_continue: Button = null
 var lbl_continue_sub: Label = null
-var btn_new_game: Button = null
+var btn_start_heap: Button = null
+var btn_tutorial: Button = null
 var btn_save_files: Button = null
 var btn_difficulty: Button = null
 var lbl_diff_quote: Label = null
@@ -229,7 +230,7 @@ func _build_ui() -> void:
 	var left_vbox := VBoxContainer.new()
 	left_vbox.custom_minimum_size = Vector2(340, 0)
 	left_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_vbox.add_theme_constant_override("separation", 10)
+	left_vbox.add_theme_constant_override("separation", 7)
 	main_hbox.add_child(left_vbox)
 
 	# Badge
@@ -261,14 +262,14 @@ func _build_ui() -> void:
 	left_vbox.add_child(sep)
 
 	var top_gap := Control.new()
-	top_gap.custom_minimum_size = Vector2(0, 8)
+	top_gap.custom_minimum_size = Vector2(0, 4)
 	left_vbox.add_child(top_gap)
 
 	# 1. CONTINUE Button
 	btn_continue = Button.new()
 	btn_continue.text = "▶  CONTINUĂ SALVAREA"
 	btn_continue.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn_continue.custom_minimum_size = Vector2(0, 42)
+	btn_continue.custom_minimum_size = Vector2(0, 38)
 	btn_continue.pressed.connect(_on_continue_pressed)
 	left_vbox.add_child(btn_continue)
 
@@ -278,20 +279,29 @@ func _build_ui() -> void:
 	lbl_continue_sub.add_theme_font_size_override("font_size", 10)
 	left_vbox.add_child(lbl_continue_sub)
 
-	# 2. START / NEW GAME Button
-	btn_new_game = Button.new()
-	btn_new_game.text = "⚡  JOC NOU (START GAME)"
-	btn_new_game.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn_new_game.custom_minimum_size = Vector2(0, 40)
-	_style_button(btn_new_game, Color(0.08, 0.24, 0.38, 0.92), Color(0.22, 0.85, 1.0), Color(0.12, 0.34, 0.52), Color(0.92, 0.98, 1.0), 13)
-	btn_new_game.pressed.connect(_on_new_game_pressed)
-	left_vbox.add_child(btn_new_game)
+	# 2a. START: THE HEAP Button (Primary Starting Level)
+	btn_start_heap = Button.new()
+	btn_start_heap.text = "⚡  START: THE HEAP"
+	btn_start_heap.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_start_heap.custom_minimum_size = Vector2(0, 38)
+	_style_button(btn_start_heap, Color(0.08, 0.24, 0.38, 0.94), Color(0.22, 0.85, 1.0), Color(0.12, 0.36, 0.54), Color(0.95, 0.99, 1.0), 13)
+	btn_start_heap.pressed.connect(_on_start_heap_pressed)
+	left_vbox.add_child(btn_start_heap)
+
+	# 2b. TUTORIAL Button (Classic Tutorial Level)
+	btn_tutorial = Button.new()
+	btn_tutorial.text = "📖  TUTORIAL"
+	btn_tutorial.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tutorial.custom_minimum_size = Vector2(0, 34)
+	_style_button(btn_tutorial, Color(0.18, 0.14, 0.08, 0.92), Color(0.96, 0.65, 0.15), Color(0.28, 0.2, 0.1), Color(1.0, 0.94, 0.82), 12)
+	btn_tutorial.pressed.connect(_on_tutorial_pressed)
+	left_vbox.add_child(btn_tutorial)
 
 	# 3. SAVE FILES Manager Toggle
 	btn_save_files = Button.new()
 	btn_save_files.text = "💾  FIȘIERE SALVARE (3 SLOTURI)"
 	btn_save_files.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn_save_files.custom_minimum_size = Vector2(0, 36)
+	btn_save_files.custom_minimum_size = Vector2(0, 34)
 	_style_button(btn_save_files, Color(0.09, 0.13, 0.21, 0.92), Color(0.32, 0.52, 0.75), Color(0.14, 0.2, 0.32), Color(0.86, 0.92, 1.0), 12)
 	btn_save_files.pressed.connect(_toggle_save_panel)
 	left_vbox.add_child(btn_save_files)
@@ -299,7 +309,7 @@ func _build_ui() -> void:
 	# 4. DIFFICULTY Quick Selector
 	btn_difficulty = Button.new()
 	btn_difficulty.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn_difficulty.custom_minimum_size = Vector2(0, 36)
+	btn_difficulty.custom_minimum_size = Vector2(0, 34)
 	btn_difficulty.pressed.connect(_on_cycle_difficulty_pressed)
 	left_vbox.add_child(btn_difficulty)
 
@@ -317,13 +327,13 @@ func _build_ui() -> void:
 	var btn_quit := Button.new()
 	btn_quit.text = "✕  IEȘIRE DIN JOC"
 	btn_quit.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn_quit.custom_minimum_size = Vector2(0, 34)
+	btn_quit.custom_minimum_size = Vector2(0, 32)
 	_style_button(btn_quit, Color(0.22, 0.08, 0.1, 0.88), Color(0.85, 0.26, 0.3), Color(0.34, 0.12, 0.15), Color(1.0, 0.84, 0.84), 12)
 	btn_quit.pressed.connect(_on_quit_pressed)
 	left_vbox.add_child(btn_quit)
 
 	var controls_hint := Label.new()
-	controls_hint.text = "WASD / SPACE Mișcare  •  C Dash  •  E Grapple  •  I Inventar  •  ESC Pauză"
+	controls_hint.text = "WASD / SPACE Mișcare  •  C Dash  •  E Interact  •  I Inventar  •  M Hartă  •  ESC Pauză"
 	controls_hint.add_theme_color_override("font_color", Color(0.55, 0.65, 0.76))
 	controls_hint.add_theme_font_size_override("font_size", 9)
 	left_vbox.add_child(controls_hint)
@@ -412,15 +422,17 @@ func _refresh_menu_state() -> void:
 		btn_continue.disabled = false
 		btn_continue.text = "▶  CONTINUĂ (SLOT 0%d)" % latest_slot
 		_style_button(btn_continue, Color(0.08, 0.36, 0.26, 0.95), Color(0.2, 0.88, 0.55), Color(0.12, 0.48, 0.34), Color(0.92, 1.0, 0.95), 14)
+		var lvl_id: String = str(info.get("level_id", "tutorial"))
+		var lvl_tag: String = "The Heap" if lvl_id == "the_heap" else "Tutorial"
 		var zone: String = str(info.get("zone_name", "Sector 01"))
 		var diff: String = str(info.get("difficulty_name", "MEDIUM"))
 		var hp_val: int = int(round(float(info.get("player_hp", 100.0))))
 		var saved_at: String = str(info.get("saved_at", ""))
-		lbl_continue_sub.text = "   %s  •  HP %d%%  •  %s" % [zone, hp_val, diff]
+		lbl_continue_sub.text = "   [%s] %s  •  HP %d%%  •  %s" % [lvl_tag, zone, hp_val, diff]
 		lbl_continue_sub.visible = true
 
 		lbl_status_title.text = "💾 ULTIMA SALVARE // SLOT 0%d" % latest_slot
-		lbl_status_body.text = "%s\nDificultate: %s  |  HP: %d%%\nSalvat: %s" % [zone, diff, hp_val, saved_at]
+		lbl_status_body.text = "[%s] %s\nDificultate: %s  |  HP: %d%%\nSalvat: %s" % [lvl_tag, zone, diff, hp_val, saved_at]
 	else:
 		btn_continue.disabled = true
 		btn_continue.text = "▶  CONTINUĂ (FĂRĂ SALVARE)"
@@ -428,7 +440,7 @@ func _refresh_menu_state() -> void:
 		lbl_continue_sub.visible = false
 
 		lbl_status_title.text = "📡 SISTEM PREGĂTIT"
-		lbl_status_body.text = "Niciun fișier de salvare găsit.\nApasă JOC NOU pentru a începe aventura în Scrapyard!"
+		lbl_status_body.text = "Niciun fișier de salvare găsit.\nApasă START: THE HEAP sau TUTORIAL pentru a începe!"
 
 	# 2. Difficulty Button
 	var tier: Dictionary = GameManager.DIFFICULTY_TIERS[GameManager.difficulty_index]
@@ -461,7 +473,10 @@ func _rebuild_save_slots_ui() -> void:
 		vbox.add_child(top_row)
 
 		var slot_lbl := Label.new()
-		slot_lbl.text = "SLOT 0%d  —  %s" % [slot_idx, str(info.get("zone_name", "GOL")) if has_data else "SLOT GOL"]
+		var slot_lvl_tag := ""
+		if has_data:
+			slot_lvl_tag = "The Heap" if str(info.get("level_id", "tutorial")) == "the_heap" else "Tutorial"
+		slot_lbl.text = "SLOT 0%d  —  [%s] %s" % [slot_idx, slot_lvl_tag, str(info.get("zone_name", "GOL"))] if has_data else "SLOT 0%d  —  SLOT GOL" % slot_idx
 		slot_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot_lbl.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0) if has_data else Color(0.55, 0.62, 0.72))
 		slot_lbl.add_theme_font_size_override("font_size", 12)
@@ -478,7 +493,7 @@ func _rebuild_save_slots_ui() -> void:
 			var hp_v: int = int(round(float(info.get("player_hp", 100.0))))
 			var diff_s: String = str(info.get("difficulty_name", "MEDIUM"))
 			var boss_txt: String = "  •  ✔ BOSS ÎNVINS" if bool(info.get("boss_defeated", false)) else ""
-			details.text = "HP: %d%%  •  Dificultate: %s%s" % [hp_v, diff_s, boss_txt]
+			details.text = "Mod: %s  •  HP: %d%%  •  Dificultate: %s%s" % [slot_lvl_tag, hp_v, diff_s, boss_txt]
 			details.add_theme_color_override("font_color", Color(0.22, 0.88, 0.55) if bool(info.get("boss_defeated", false)) else Color(0.75, 0.84, 0.92))
 			details.add_theme_font_size_override("font_size", 10)
 			vbox.add_child(details)
@@ -497,9 +512,9 @@ func _rebuild_save_slots_ui() -> void:
 			btn_row.add_child(btn_load)
 
 			var btn_overwrite := Button.new()
-			btn_overwrite.text = "⟳ JOC NOU"
+			btn_overwrite.text = "⟳ THE HEAP"
 			_style_button(btn_overwrite, Color(0.12, 0.2, 0.32), Color(0.22, 0.78, 0.98), Color(0.16, 0.28, 0.44), Color.WHITE, 10)
-			btn_overwrite.pressed.connect(func(): GameManager.start_new_game(s_num, GameManager.difficulty_index))
+			btn_overwrite.pressed.connect(func(): GameManager.start_the_heap(s_num, GameManager.difficulty_index))
 			btn_row.add_child(btn_overwrite)
 
 			var btn_del := Button.new()
@@ -511,12 +526,18 @@ func _rebuild_save_slots_ui() -> void:
 			)
 			btn_row.add_child(btn_del)
 		else:
-			var btn_start_slot := Button.new()
-			btn_start_slot.text = "⚡ ÎNCEPE JOC NOU ÎN SLOT 0%d" % s_num
-			btn_start_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_style_button(btn_start_slot, Color(0.08, 0.22, 0.36), Color(0.22, 0.85, 1.0), Color(0.12, 0.32, 0.5), Color.WHITE, 11)
-			btn_start_slot.pressed.connect(func(): GameManager.start_new_game(s_num, GameManager.difficulty_index))
-			btn_row.add_child(btn_start_slot)
+			var btn_start_slot_heap := Button.new()
+			btn_start_slot_heap.text = "⚡ THE HEAP (SLOT 0%d)" % s_num
+			btn_start_slot_heap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_style_button(btn_start_slot_heap, Color(0.08, 0.22, 0.36), Color(0.22, 0.85, 1.0), Color(0.12, 0.32, 0.5), Color.WHITE, 11)
+			btn_start_slot_heap.pressed.connect(func(): GameManager.start_the_heap(s_num, GameManager.difficulty_index))
+			btn_row.add_child(btn_start_slot_heap)
+
+			var btn_start_slot_tut := Button.new()
+			btn_start_slot_tut.text = "📖 TUTORIAL"
+			_style_button(btn_start_slot_tut, Color(0.18, 0.14, 0.08), Color(0.96, 0.65, 0.15), Color(0.28, 0.2, 0.1), Color(1.0, 0.94, 0.82), 10)
+			btn_start_slot_tut.pressed.connect(func(): GameManager.start_new_game(s_num, "tutorial", GameManager.difficulty_index))
+			btn_row.add_child(btn_start_slot_tut)
 
 func _toggle_save_panel() -> void:
 	is_save_panel_open = not is_save_panel_open
@@ -532,9 +553,13 @@ func _on_continue_pressed() -> void:
 	if latest > 0:
 		GameManager.load_game(latest)
 
-func _on_new_game_pressed() -> void:
+func _on_start_heap_pressed() -> void:
 	var empty_slot: int = GameManager.get_first_empty_save_slot()
-	GameManager.start_new_game(empty_slot, GameManager.difficulty_index)
+	GameManager.start_the_heap(empty_slot, GameManager.difficulty_index)
+
+func _on_tutorial_pressed() -> void:
+	var empty_slot: int = GameManager.get_first_empty_save_slot()
+	GameManager.start_new_game(empty_slot, "tutorial", GameManager.difficulty_index)
 
 func _on_cycle_difficulty_pressed() -> void:
 	var next_idx: int = (GameManager.difficulty_index + 1) % GameManager.DIFFICULTY_TIERS.size()

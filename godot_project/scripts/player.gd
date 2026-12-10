@@ -17,6 +17,12 @@ class_name Player
 @export var wall_jump_stamina_cost: float = 12.0
 @export var safe_fall_height: float = 175.0
 @export var fall_damage_per_pixel: float = 0.14
+@export var slide_accel: float = 1350.0
+@export var slide_max_speed: float = 460.0
+@export var slide_flat_friction: float = 240.0
+@export var slide_jump_air_brake: float = 520.0
+@export var slide_slope_threshold: float = 0.12
+@export var slide_floor_snap_length: float = 12.0
 
 # Strict I-Frames
 var i_frame_timer: float = 0.0
@@ -25,6 +31,17 @@ const I_FRAME_DURATION: float = 1.2
 # Movement states
 var is_sprinting: bool = false
 var is_crouching: bool = false
+var is_sliding: bool = false
+var is_slide_jumping: bool = false
+var _carried_slide_speed: float = 0.0
+var _carried_slide_dir: float = 0.0
+var _slide_coyote_timer: float = 0.0
+var _slide_coyote_speed: float = 0.0
+var _slide_coyote_dir: float = 0.0
+var _was_on_slope_sliding: bool = false
+var _default_floor_snap_length: float = 1.0
+var _slide_spark_timer: float = 0.0
+var _slide_particles: Array[Dictionary] = []
 var is_dashing: bool = false
 var dash_timer: float = 0.0
 var dash_cooldown: float = 0.0
@@ -76,14 +93,17 @@ var _fall_start_y: float = 0.0
 var camera_shake_timer: float = 0.0
 var camera_shake_intensity: float = 0.0
 
-# Checkpoints & Respawn
+# Checkpoints, Level Bounds & Respawn
 var respawn_position: Vector2 = Vector2(80, 750)
 const SWING_CHECKPOINT: Vector2 = Vector2(2720, 750)
+var use_tutorial_hazards: bool = true
+var void_y: float = 1050.0
 
 # Combat
 var attack_timer: float = 0.0
 var attack_duration: float = 0.24
 var current_attack_type: String = "" # "melee" or "ranged"
+var current_melee_weapon_id: String = ""
 var facing_direction: int = 1
 var is_firing_flamethrower: bool = false
 var flame_tick_timer: float = 0.0
@@ -124,6 +144,8 @@ var sprite_scale_mod: Vector2 = Vector2.ONE
 
 func _ready() -> void:
 	add_to_group("player")
+	_default_floor_snap_length = floor_snap_length
+	floor_max_angle = maxf(floor_max_angle, deg_to_rad(50.0))
 	if weapon_sprite: weapon_sprite.visible = false
 	if shield_sprite:
 		shield_sprite.visible = false
@@ -142,9 +164,22 @@ func _ready() -> void:
 	if cam:
 		cam.make_current()
 		cam.reset_smoothing()
+	_fall_start_y = global_position.y
+	_is_tracking_fall = true
 	GameManager.player_health_changed.emit(GameManager.player_hp, GameManager.player_max_hp)
 	GameManager.player_energy_changed.emit(GameManager.player_ep, GameManager.player_max_ep)
 	GameManager.player_shield_changed.emit(GameManager.player_shield, GameManager.player_max_shield)
+
+func configure_level_bounds(lim_left: int, lim_right: int, lim_top: int, lim_bottom: int, p_void_y: float = 1200.0, p_use_tutorial_hazards: bool = false) -> void:
+	use_tutorial_hazards = p_use_tutorial_hazards
+	void_y = p_void_y
+	var active_cam: Camera2D = cam if cam else get_node_or_null("Camera2D")
+	if active_cam:
+		active_cam.limit_left = lim_left
+		active_cam.limit_right = lim_right
+		active_cam.limit_top = lim_top
+		active_cam.limit_bottom = lim_bottom
+		active_cam.reset_smoothing()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("jump", false):
@@ -168,16 +203,18 @@ func _get_horizontal_input() -> float:
 func _physics_process(dt: float) -> void:
 	var jump_just_pressed: bool = _queued_jump_press or Input.is_action_just_pressed("jump")
 	_queued_jump_press = false
-	# Update checkpoint when approaching swing section
-	if global_position.x >= 2650.0 and respawn_position.x < 2650.0:
-		respawn_position = SWING_CHECKPOINT
-		GameManager.save_game(GameManager.current_save_slot, "Prăpastia de Acid")
+	if use_tutorial_hazards:
+		# Update checkpoint when approaching swing section
+		if global_position.x >= 2650.0 and respawn_position.x < 2650.0:
+			respawn_position = SWING_CHECKPOINT
+			GameManager.save_game(GameManager.current_save_slot, "Prăpastia de Acid")
 
-	# Fall death safety check: strictly if fallen into the toxic green acid chasm or fell out of the world
-	if global_position.y > 890.0 and global_position.x > 2810.0 and global_position.x < 3590.0:
-		die_in_hazard("acid")
-		return
-	elif global_position.y > 1050.0:
+		# Fall death safety check: strictly if fallen into the toxic green acid chasm
+		if global_position.y > 890.0 and global_position.x > 2810.0 and global_position.x < 3590.0:
+			die_in_hazard("acid")
+			return
+
+	if global_position.y > void_y:
 		die_in_hazard("void")
 		return
 
@@ -242,6 +279,13 @@ func _physics_process(dt: float) -> void:
 		if is_grappling:
 			_release_grapple()
 		is_dashing = false
+		is_sliding = false
+		is_slide_jumping = false
+		_carried_slide_speed = 0.0
+		_carried_slide_dir = 0.0
+		floor_snap_length = _default_floor_snap_length
+		if sprite:
+			sprite.rotation = 0.0
 		is_firing_flamethrower = false
 		is_aiming_grenade = false
 		if shield_sprite:
@@ -334,6 +378,14 @@ func _physics_process(dt: float) -> void:
 		if dash_input_dir != 0.0:
 			facing_direction = 1 if dash_input_dir > 0.0 else -1
 		is_dashing = true
+		is_sliding = false
+		_was_on_slope_sliding = false
+		is_slide_jumping = false
+		_carried_slide_speed = 0.0
+		_carried_slide_dir = 0.0
+		floor_snap_length = _default_floor_snap_length
+		if sprite:
+			sprite.rotation = 0.0
 		dash_timer = dash_duration
 		dash_ghost_timer = DASH_GHOST_INTERVAL
 		velocity = Vector2(dash_speed * facing_direction, 0.0)
@@ -351,10 +403,22 @@ func _physics_process(dt: float) -> void:
 		_spawn_dash_ghost()
 		return
 
-	# 6. Handle Crouch [S] / [DOWN] with Low Ceiling Lock
-	var wants_crouch = Input.is_action_pressed("crouch") and is_on_floor()
-	var can_stand = true
-	if is_crouching and not wants_crouch:
+	# 6. Handle Crouch [S] / [DOWN], Low Ceiling Lock & Velocity-Based Slope Slide
+	_update_slide_particles(dt)
+	var on_floor: bool = is_on_floor()
+	var floor_normal: Vector2 = get_floor_normal() if on_floor else Vector2.UP
+	var on_slope: bool = on_floor and absf(floor_normal.x) > slide_slope_threshold
+	var slope_dir: float = signf(floor_normal.x) if on_slope else 0.0
+	var wants_crouch: bool = Input.is_action_pressed("crouch") and on_floor
+
+	# Landing clears airborne slide-jump momentum (immediate slope re-slide is handled below)
+	if on_floor and is_slide_jumping:
+		is_slide_jumping = false
+		_carried_slide_speed = 0.0
+		_carried_slide_dir = 0.0
+
+	var can_stand: bool = true
+	if (is_crouching or is_sliding) and (not wants_crouch or jump_just_pressed):
 		# Multi-ray ceiling clearance check across full body width (-9 to +9)
 		# Prevents getting stuck or clipped on the exit pixel!
 		var space_state = get_world_2d().direct_space_state
@@ -371,17 +435,57 @@ func _physics_process(dt: float) -> void:
 				can_stand = false
 				break
 
-	is_crouching = (wants_crouch or not can_stand)
+	var speed_debuff_mult: float = 1.0
+	if chill_timer > 0.0:
+		speed_debuff_mult *= 0.55
+	if emp_timer > 0.0:
+		speed_debuff_mult *= 0.7
 
-	if collision_shape:
-		var rect = collision_shape.shape as RectangleShape2D
-		if rect:
-			if is_crouching:
-				rect.size = Vector2(18, 16)
-				collision_shape.position = Vector2(0, 6)
+	var was_sliding: bool = is_sliding
+	var active_slide_dir: float = slope_dir if on_slope else (signf(velocity.x) if absf(velocity.x) > 1.0 else float(facing_direction))
+	var blocked_by_wall: bool = _has_blocking_wall(active_slide_dir)
+
+	if on_floor and wants_crouch and not blocked_by_wall and blast_stun_timer <= 0.0:
+		if on_slope:
+			is_sliding = true
+			_was_on_slope_sliding = true
+			if not was_sliding and velocity.x * slope_dir < walk_speed:
+				velocity.x = slope_dir * maxf(walk_speed * 1.15, absf(velocity.x)) * speed_debuff_mult
+			velocity.x += slope_dir * slide_accel * absf(floor_normal.x) * speed_debuff_mult * dt
+			var max_spd: float = slide_max_speed * speed_debuff_mult
+			velocity.x = clampf(velocity.x, -max_spd, max_spd)
+			if absf(velocity.x) > 10.0:
+				facing_direction = 1 if velocity.x > 0.0 else -1
+				sprite.scale.x = facing_direction
+		elif was_sliding:
+			# Flat-ground slide carryover after exiting a slope
+			var carryover_threshold: float = crouch_speed + (25.0 if _was_on_slope_sliding else 15.0)
+			_was_on_slope_sliding = false
+			if absf(velocity.x) > carryover_threshold:
+				is_sliding = true
+				velocity.x = move_toward(velocity.x, 0.0, slide_flat_friction * dt)
+				if absf(velocity.x) <= crouch_speed + 15.0:
+					is_sliding = false
 			else:
-				rect.size = Vector2(18, 28)
-				collision_shape.position = Vector2(0, 0)
+				is_sliding = false
+		else:
+			is_sliding = false
+			_was_on_slope_sliding = false
+	else:
+		is_sliding = false
+		_was_on_slope_sliding = false
+
+	if is_sliding and absf(velocity.x) > walk_speed:
+		_slide_coyote_timer = 0.12
+		_slide_coyote_speed = absf(velocity.x)
+		_slide_coyote_dir = signf(velocity.x)
+	elif blocked_by_wall or not on_floor:
+		_slide_coyote_timer = 0.0
+	elif _slide_coyote_timer > 0.0:
+		_slide_coyote_timer = maxf(0.0, _slide_coyote_timer - dt)
+
+	is_crouching = (wants_crouch or is_sliding or not can_stand)
+	_apply_collision_shape_size(is_crouching)
 
 	# 7. Gravity & Wall Slide Friction
 	if not is_on_floor():
@@ -425,13 +529,8 @@ func _physics_process(dt: float) -> void:
 	if was_wall_sliding != is_wall_sliding:
 		queue_redraw()
 
-	# 8. Jump, Wall Jump & Double Jump
-	var speed_debuff_mult: float = 1.0
-	if chill_timer > 0.0:
-		speed_debuff_mult *= 0.55
-	if emp_timer > 0.0:
-		speed_debuff_mult *= 0.7
-
+	# 8. Jump, Slide-Jump, Wall Jump & Double Jump
+	var jumped_this_frame: bool = false
 	if jump_just_pressed:
 		if (is_wall_sliding or wall_coyote_timer > 0.0) and not is_on_floor():
 			# Wall Jump (consumes stamina to climb walls!)
@@ -442,24 +541,76 @@ func _physics_process(dt: float) -> void:
 				sprite.scale.x = facing_direction
 				wall_jump_lock_timer = 0.16
 				is_wall_sliding = false
+				is_slide_jumping = false
+				_carried_slide_speed = 0.0
+				_carried_slide_dir = 0.0
 				wall_coyote_timer = 0.0
 				can_double_jump = true
 				has_double_jumped = false
+				jumped_this_frame = true
 				queue_redraw()
 		elif is_on_floor():
 			# Can only jump if not stuck under a low ceiling!
 			if can_stand:
-				velocity.y = jump_velocity * (0.82 if chill_timer > 0.0 else 1.0)
+				if is_sliding or _slide_coyote_timer > 0.0:
+					var launch_speed: float = absf(velocity.x) if is_sliding else maxf(absf(velocity.x), _slide_coyote_speed)
+					var launch_dir: float = signf(velocity.x) if (is_sliding and absf(velocity.x) > 1.0) else _slide_coyote_dir
+					velocity.y = jump_velocity * 1.03 * (0.82 if chill_timer > 0.0 else 1.0)
+					is_sliding = false
+					_was_on_slope_sliding = false
+					_slide_coyote_timer = 0.0
+					is_crouching = false
+					_apply_collision_shape_size(false)
+					if launch_speed > walk_speed and absf(launch_dir) > 0.5:
+						is_slide_jumping = true
+						_carried_slide_speed = launch_speed
+						_carried_slide_dir = launch_dir
+						velocity.x = launch_dir * launch_speed
+						facing_direction = 1 if _carried_slide_dir > 0.0 else -1
+						sprite.scale.x = facing_direction
+						_spawn_slide_jump_burst()
+				else:
+					velocity.y = jump_velocity * (0.82 if chill_timer > 0.0 else 1.0)
+				jumped_this_frame = true
 		elif can_double_jump and not has_double_jumped and emp_timer <= 0.0 and GameManager.consume_ep(10.0):
+			# Double jump preserves slide-jump horizontal momentum!
 			velocity.y = double_jump_velocity
 			has_double_jumped = true
 			_trigger_air_jump_effect()
+
+	if jumped_this_frame:
+		floor_snap_length = 0.0
+	elif is_sliding:
+		floor_snap_length = slide_floor_snap_length
+	else:
+		floor_snap_length = _default_floor_snap_length
 
 	# 9. Horizontal Movement
 	if blast_stun_timer > 0.0:
 		velocity.x = move_toward(velocity.x, input_dir * walk_speed, 320.0 * dt)
 	elif wall_jump_lock_timer > 0.0:
 		velocity.x = move_toward(velocity.x, input_dir * walk_speed, 600.0 * dt)
+	elif is_sliding:
+		# Velocity already accelerated on slope / decelerated smoothly on flat carryover
+		is_sprinting = false
+	elif is_slide_jumping:
+		is_sprinting = false
+		if not jumped_this_frame and _has_blocking_wall(_carried_slide_dir):
+			is_slide_jumping = false
+			_carried_slide_speed = 0.0
+			_carried_slide_dir = 0.0
+		elif input_dir == 0.0 or signf(input_dir) == _carried_slide_dir:
+			velocity.x = _carried_slide_dir * _carried_slide_speed
+			facing_direction = 1 if _carried_slide_dir > 0.0 else -1
+			sprite.scale.x = facing_direction
+		else:
+			velocity.x = move_toward(velocity.x, input_dir * walk_speed * speed_debuff_mult, slide_jump_air_brake * dt)
+			if signf(velocity.x) == _carried_slide_dir and absf(velocity.x) > walk_speed * speed_debuff_mult:
+				_carried_slide_speed = absf(velocity.x)
+			else:
+				is_slide_jumping = false
+				_carried_slide_speed = 0.0
+				_carried_slide_dir = 0.0
 	else:
 		is_sprinting = Input.is_action_pressed("sprint") and input_dir != 0.0 and not is_crouching and chill_timer <= 0.0
 
@@ -483,22 +634,40 @@ func _physics_process(dt: float) -> void:
 	# 11. Grenade [G] (Angry-Birds Slingshot Drag-Aiming & Trajectory)
 	_handle_grenade_aiming(dt)
 
-	# 12. Update Animations
+	# 12. Update Animations, Slide Tilt & Dust/Spark FX
 	_update_animations(dt, input_dir)
+	if sprite:
+		if is_sliding:
+			var target_rot: float = clampf(atan2(floor_normal.x, -floor_normal.y), -0.62, 0.62) if on_slope else (-signf(velocity.x) * 0.12 if absf(velocity.x) > 10.0 else 0.0)
+			sprite.rotation = lerp_angle(sprite.rotation, target_rot, minf(1.0, 15.0 * dt))
+		elif absf(sprite.rotation) > 0.004:
+			sprite.rotation = lerp_angle(sprite.rotation, 0.0, minf(1.0, 18.0 * dt))
+		else:
+			sprite.rotation = 0.0
+
+	if is_sliding and absf(velocity.x) > walk_speed * 0.85:
+		_emit_slide_dust_sparks(dt)
+		queue_redraw()
+	elif not _slide_particles.is_empty():
+		queue_redraw()
 
 	# 13. Fall Distance Tracking & Landing Impact Check
 	var was_on_floor_before_slide: bool = is_on_floor()
-	if not was_on_floor_before_slide:
+	if is_sliding:
+		_reset_fall_tracking()
+	elif not was_on_floor_before_slide:
 		if velocity.y <= 0.0:
 			_reset_fall_tracking()
 		elif not _is_tracking_fall:
 			_is_tracking_fall = true
 			_fall_start_y = global_position.y
+		else:
+			_fall_start_y = min(_fall_start_y, global_position.y)
 
 	move_and_slide()
 
 	if is_on_floor():
-		if not was_on_floor_before_slide and _is_tracking_fall:
+		if not was_on_floor_before_slide and _is_tracking_fall and not is_sliding:
 			var fall_dist: float = global_position.y - _fall_start_y
 			if fall_dist > safe_fall_height:
 				var base_dmg: float = max(5.0, (fall_dist - safe_fall_height) * fall_damage_per_pixel)
@@ -506,13 +675,18 @@ func _physics_process(dt: float) -> void:
 				_apply_fall_damage(final_dmg)
 		_reset_fall_tracking()
 
+func _has_weapon_equipped(target_id: String) -> bool:
+	if target_id == "":
+		return false
+	return GameManager.main_hand.get("id", "") == target_id or GameManager.secondary_hand.get("id", "") == target_id
+
 func _handle_attacks(dt: float) -> void:
-	var weapon_item = GameManager.main_hand
-	var weapon_id = weapon_item.get("id", "pan")
-	var weapon_type = weapon_item.get("type", "melee")
-	var sec_item = GameManager.secondary_hand
-	var sec_id = sec_item.get("id", "blaster")
-	var sec_type = sec_item.get("type", "ranged")
+	var weapon_item: Dictionary = GameManager.main_hand
+	var weapon_id: String = str(weapon_item.get("id", ""))
+	var weapon_type: String = str(weapon_item.get("type", ""))
+	var sec_item: Dictionary = GameManager.secondary_hand
+	var sec_id: String = str(sec_item.get("id", ""))
+	var sec_type: String = str(sec_item.get("type", ""))
 	var is_dmg = (GameManager.player_chassis == "damaged")
 
 	# 1. Flamethrower Continuous Firing (Main hand or Secondary hand)
@@ -565,13 +739,13 @@ func _handle_attacks(dt: float) -> void:
 			sprite.scale = Vector2(facing_direction * sprite_scale_mod.x, sprite_scale_mod.y)
 
 		if current_attack_type == "melee":
-			if weapon_id == "bat":
+			if current_melee_weapon_id == "bat":
 				sprite.texture = tex_damaged_attack_bat if is_dmg else tex_standard_attack_bat
 				sprite.hframes = 4
 				sprite.frame = f_idx
 				sprite.offset.x = 12 if facing_direction == 1 else -12
 				sprite.offset.y = 7.0 if is_crouching else -2.0
-			else: # pan
+			else: # pan or unarmed scrap-arm swing
 				sprite.texture = tex_damaged_attack_pan if is_dmg else tex_standard_attack_pan
 				sprite.hframes = 4
 				sprite.frame = f_idx
@@ -589,12 +763,23 @@ func _handle_attacks(dt: float) -> void:
 			sprite.scale = Vector2(facing_direction * sprite_scale_mod.x, sprite_scale_mod.y)
 			sprite.offset = Vector2(0, 0)
 			current_attack_type = ""
+			current_melee_weapon_id = ""
 		return
 
 	# Primary Attack: Left Click or [X]
 	if Input.is_action_just_pressed("attack_melee"):
-		if weapon_type == "melee":
+		if weapon_item.is_empty():
+			# Unarmed scrap-arm melee (works with empty inventory!)
 			current_attack_type = "melee"
+			current_melee_weapon_id = "unarmed"
+			attack_duration = 0.24
+			attack_timer = attack_duration
+			var hit_y = 6 if is_crouching else 0
+			melee_hitbox.monitoring = true
+			melee_hitbox.position = Vector2(24 * facing_direction, hit_y)
+		elif weapon_type == "melee":
+			current_attack_type = "melee"
+			current_melee_weapon_id = weapon_id
 			var is_bat = (weapon_id == "bat")
 			attack_duration = 0.28 if is_bat else 0.22
 			attack_timer = attack_duration
@@ -606,26 +791,31 @@ func _handle_attacks(dt: float) -> void:
 			_fire_ranged(weapon_id)
 		elif weapon_type == "consumable":
 			_try_use_bandage()
-		elif sec_type == "ranged":
+		elif sec_type == "ranged" and sec_id != "":
 			_fire_ranged(sec_id)
 
 	# Secondary Attack: [Z]
 	elif Input.is_action_just_pressed("attack_ranged"):
-		if sec_type == "ranged":
+		if sec_type == "ranged" and sec_id != "":
 			_fire_ranged(sec_id)
 		elif sec_type == "consumable":
 			_try_use_bandage()
 		elif sec_type == "melee":
 			current_attack_type = "melee"
+			current_melee_weapon_id = sec_id
 			var is_bat = (sec_id == "bat")
 			attack_duration = 0.28 if is_bat else 0.22
 			attack_timer = attack_duration
 			var hit_y = 6 if is_crouching else 0
 			melee_hitbox.monitoring = true
 			melee_hitbox.position = Vector2((30 if is_bat else 24) * facing_direction, hit_y)
+		elif sec_item.is_empty() and weapon_type == "ranged" and weapon_id != "":
+			_fire_ranged(weapon_id)
 
 func _fire_ranged(weapon_id: String) -> void:
 	if emp_timer > 0.0:
+		return
+	if weapon_id == "" or not _has_weapon_equipped(weapon_id):
 		return
 	var mouse_pos = get_global_mouse_position()
 	if mouse_pos.x < global_position.x - 4.0:
@@ -639,7 +829,10 @@ func _fire_ranged(weapon_id: String) -> void:
 			_spawn_flame_puff()
 		return
 
-	# Default: Laser Blaster
+	if weapon_id != "blaster":
+		return
+
+	# Laser Blaster (gated strictly on equipped blaster + 12.0 EP)
 	if not GameManager.consume_ep(12.0):
 		return
 
@@ -864,6 +1057,20 @@ func _draw() -> void:
 			var col: Color = Color(1.0, 0.88, 0.35, s_alpha) if (i % 2 == 0) else Color(1.0, 0.5, 0.12, s_alpha)
 			draw_line(Vector2(sx, sy), Vector2(sx + float(wall_direction) * 1.5, sy + 3.0), col, 1.4)
 
+	# 6. Slope-Slide & Slide-Jump Dust / Spark Puffs
+	if not _slide_particles.is_empty():
+		for p in _slide_particles:
+			var life_ratio: float = clampf(float(p["life"]) / maxf(float(p["max_life"]), 0.01), 0.0, 1.0)
+			var lp: Vector2 = to_local(p["pos"])
+			var sz: float = float(p["size"]) * (0.45 + 0.55 * life_ratio)
+			if bool(p["is_spark"]):
+				var v: Vector2 = p["vel"]
+				var tail: Vector2 = lp - v.normalized() * (3.0 + 3.5 * life_ratio)
+				draw_line(tail, lp, Color(1.0, 0.62, 0.16, life_ratio * 0.92), 1.5)
+				draw_circle(lp, maxf(1.0, sz * 0.65), Color(1.0, 0.94, 0.55, life_ratio))
+			else:
+				draw_circle(lp, sz, Color(0.76, 0.68, 0.56, life_ratio * 0.55))
+
 func _is_collider_climbable(collider: Object) -> bool:
 	if collider == null:
 		return false
@@ -937,6 +1144,14 @@ func _try_grapple() -> void:
 
 	velocity = t_right * v_tan
 	grapple_angular_vel = -v_tan / max(grapple_length, 60.0)
+	is_sliding = false
+	_was_on_slope_sliding = false
+	is_slide_jumping = false
+	_carried_slide_speed = 0.0
+	_carried_slide_dir = 0.0
+	floor_snap_length = _default_floor_snap_length
+	if sprite:
+		sprite.rotation = 0.0
 	queue_redraw()
 
 func _process_grapple_physics(dt: float, jump_just_pressed: bool = false) -> void:
@@ -1015,7 +1230,13 @@ func _update_animations(dt: float, input_dir: float) -> void:
 	var is_dmg = (GameManager.player_chassis == "damaged")
 	anim_timer += dt
 
-	if is_crouching:
+	if is_sliding:
+		sprite.texture = tex_damaged_crouch if is_dmg else tex_standard_crouch
+		sprite.hframes = 2
+		sprite.frame = 1
+		sprite.scale = Vector2(facing_direction * sprite_scale_mod.x, sprite_scale_mod.y)
+		sprite.offset = Vector2(0, 2)
+	elif is_crouching:
 		sprite.texture = tex_damaged_crouch if is_dmg else tex_standard_crouch
 		sprite.hframes = 2
 		sprite.scale = Vector2(facing_direction * sprite_scale_mod.x, sprite_scale_mod.y)
@@ -1060,7 +1281,7 @@ func _update_animations(dt: float, input_dir: float) -> void:
 func _on_melee_hit(area: Area2D) -> void:
 	var target = area.get_parent()
 	if target and target.has_method("take_damage"):
-		var weapon_id = GameManager.main_hand.get("id", "pan")
+		var weapon_id = current_melee_weapon_id if current_melee_weapon_id != "" else str(GameManager.main_hand.get("id", ""))
 		var dmg = 35.0 if weapon_id == "bat" else 25.0
 		var kb = float(facing_direction)
 		target.take_damage(dmg, kb)
@@ -1195,6 +1416,15 @@ func die_in_hazard(hazard_name: String = "acid") -> void:
 	if is_grappling:
 		_release_grapple()
 	is_dashing = false
+	is_sliding = false
+	_was_on_slope_sliding = false
+	is_slide_jumping = false
+	_carried_slide_speed = 0.0
+	_carried_slide_dir = 0.0
+	_slide_particles.clear()
+	floor_snap_length = _default_floor_snap_length
+	if sprite:
+		sprite.rotation = 0.0
 	clear_status_effects()
 	if dash_particles:
 		dash_particles.emitting = false
@@ -1271,3 +1501,93 @@ func _trigger_air_jump_effect() -> void:
 	if tw:
 		tw.tween_property(self, "sprite_scale_mod", Vector2(0.85, 1.25), 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(self, "sprite_scale_mod", Vector2(1.0, 1.0), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+func _apply_collision_shape_size(crouched: bool) -> void:
+	if not collision_shape:
+		return
+	var rect := collision_shape.shape as RectangleShape2D
+	if not rect:
+		return
+	if crouched:
+		rect.size = Vector2(18, 16)
+		collision_shape.position = Vector2(0, 6)
+	else:
+		rect.size = Vector2(18, 28)
+		collision_shape.position = Vector2(0, 0)
+
+func _has_blocking_wall(move_dir: float) -> bool:
+	if not is_on_wall():
+		return false
+	if absf(move_dir) < 0.01:
+		return true
+	for i in range(get_slide_collision_count()):
+		var col: KinematicCollision2D = get_slide_collision(i)
+		var n: Vector2 = col.get_normal()
+		if absf(n.x) > 0.5 and (n.x * move_dir) < -0.5:
+			return true
+	return false
+
+func _emit_slide_dust_sparks(dt: float) -> void:
+	_slide_spark_timer -= dt
+	if _slide_spark_timer > 0.0:
+		return
+	var speed_ratio: float = clampf(absf(velocity.x) / maxf(slide_max_speed, 1.0), 0.0, 1.0)
+	_slide_spark_timer = clampf(0.052 - speed_ratio * 0.03, 0.022, 0.052)
+
+	var slide_dir: float = signf(velocity.x) if absf(velocity.x) > 1.0 else float(facing_direction)
+	var foot_pos: Vector2 = global_position + Vector2(-slide_dir * 7.0, 13.0)
+
+	# Spawn a dust puff and occasional bright friction spark at high speed
+	if _slide_particles.size() < 28:
+		_slide_particles.append({
+			"pos": foot_pos + Vector2(randf_range(-2.0, 2.0), randf_range(-1.0, 1.0)),
+			"vel": Vector2(-slide_dir * randf_range(28.0, 75.0), randf_range(-38.0, -10.0)),
+			"life": 0.24,
+			"max_life": 0.24,
+			"size": randf_range(2.2, 3.8),
+			"is_spark": false
+		})
+	if speed_ratio > 0.42 and _slide_particles.size() < 28:
+		_slide_particles.append({
+			"pos": foot_pos + Vector2(randf_range(-3.0, 3.0), 0.0),
+			"vel": Vector2(-slide_dir * randf_range(60.0, 135.0), randf_range(-70.0, -22.0)),
+			"life": 0.20,
+			"max_life": 0.20,
+			"size": randf_range(1.6, 2.4),
+			"is_spark": true
+		})
+
+func _spawn_slide_jump_burst() -> void:
+	var dir: float = _carried_slide_dir if absf(_carried_slide_dir) > 0.01 else float(facing_direction)
+	var origin: Vector2 = global_position + Vector2(-dir * 4.0, 12.0)
+	for i in range(5):
+		if _slide_particles.size() >= 32:
+			break
+		_slide_particles.append({
+			"pos": origin + Vector2(randf_range(-4.0, 4.0), randf_range(-2.0, 2.0)),
+			"vel": Vector2(-dir * randf_range(50.0, 140.0), randf_range(-90.0, -20.0)),
+			"life": 0.26,
+			"max_life": 0.26,
+			"size": randf_range(2.0, 3.0),
+			"is_spark": (i % 2 == 0)
+		})
+	queue_redraw()
+
+func _update_slide_particles(dt: float) -> void:
+	if _slide_particles.is_empty():
+		return
+	var idx: int = _slide_particles.size() - 1
+	while idx >= 0:
+		var p: Dictionary = _slide_particles[idx]
+		p["life"] = float(p["life"]) - dt
+		if float(p["life"]) <= 0.0:
+			_slide_particles.remove_at(idx)
+		else:
+			var v: Vector2 = p["vel"]
+			if bool(p["is_spark"]):
+				v.y += 280.0 * dt
+			else:
+				v *= pow(0.18, dt)
+			p["vel"] = v
+			p["pos"] = (p["pos"] as Vector2) + v * dt
+		idx -= 1

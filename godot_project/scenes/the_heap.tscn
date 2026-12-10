@@ -1,0 +1,1194 @@
+[gd_scene format=3 uid="uid://ckt15q8v5neiy"]
+
+[ext_resource type="Script" uid="uid://bflhgtxl3bl3e" path="res://scripts/the_heap_controller.gd" id="1_ctrl"]
+[ext_resource type="Texture2D" uid="uid://c0tru2itm1u2b" path="res://assets/bg_layer1_sky.png" id="2_bg1"]
+[ext_resource type="Texture2D" uid="uid://kj023l0ddpo" path="res://assets/bg_layer2_distant_scrap.png" id="3_bg2"]
+[ext_resource type="Texture2D" uid="uid://cdu2sxllrtucd" path="res://assets/bg_layer3_midground_pipes.png" id="4_bg3"]
+[ext_resource type="Texture2D" uid="uid://b4dau03ffjiul" path="res://assets/bg_layer4_foreground_girders.png" id="5_bg4"]
+[ext_resource type="Script" uid="uid://yihrkq7xlng4" path="res://scripts/climbable_wall.gd" id="6_climb"]
+[ext_resource type="Texture2D" uid="uid://dhpldsysjvtws" path="res://assets/crushed_car_obstacle.png" id="7_car"]
+[ext_resource type="Texture2D" uid="uid://cmtitwhsq44p6" path="res://assets/scrap_conduit_tunnel_tall.png" id="8_conduit"]
+[ext_resource type="Texture2D" uid="uid://cwjc68gre33jn" path="res://assets/overhead_girder_beam.png" id="9_girder"]
+[ext_resource type="PackedScene" uid="uid://dcgj1xaml618x" path="res://scenes/scrap_barricade.tscn" id="10_barricade"]
+[ext_resource type="PackedScene" uid="uid://dcmkfteka3jx8" path="res://scenes/player.tscn" id="11_player"]
+[ext_resource type="PackedScene" uid="uid://1wf8b52bpn2d" path="res://scenes/loot_crate.tscn" id="12_crate"]
+[ext_resource type="PackedScene" uid="uid://brqgmoiq08hwn" path="res://scenes/corpse_pickup.tscn" id="13_corpse"]
+[ext_resource type="PackedScene" path="res://scenes/tutorial_prompt.tscn" id="14_tut"]
+[ext_resource type="PackedScene" uid="uid://c2aagkojao4gt" path="res://scenes/enemy_crawler.tscn" id="15_crawler"]
+[ext_resource type="PackedScene" uid="uid://cxdw1mryevnb2" path="res://scenes/enemy_mini_crawler.tscn" id="16_mini_crawler"]
+[ext_resource type="PackedScene" uid="uid://cbaemgaqpcl45" path="res://scenes/enemy_drone.tscn" id="17_drone"]
+[ext_resource type="PackedScene" uid="uid://c0v71od85a1kw" path="res://scenes/boss_crusher.tscn" id="18_boss"]
+[ext_resource type="Texture2D" path="res://assets/scrap_conduit_tunnel.png" id="19_conduit_short"]
+
+[sub_resource type="RectangleShape2D" id="Rect_left_bound"]
+size = Vector2(20, 1140)
+
+[sub_resource type="RectangleShape2D" id="Rect_right_bound"]
+size = Vector2(60, 1140)
+
+[sub_resource type="RectangleShape2D" id="Rect_chute_wall"]
+size = Vector2(20, 440)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_lower"]
+size = Vector2(1868, 200)
+
+[sub_resource type="RectangleShape2D" id="Rect_barricade_lintel"]
+size = Vector2(36, 296)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_upper"]
+size = Vector2(1052, 540)
+
+[sub_resource type="RectangleShape2D" id="Rect_sec_a_recov"]
+size = Vector2(826, 450)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_slide_launch_a"]
+size = Vector2(374, 660)
+
+[sub_resource type="RectangleShape2D" id="Rect_recov_catwalk_a"]
+size = Vector2(310, 314)
+
+[sub_resource type="RectangleShape2D" id="Rect_sec_a_landing"]
+size = Vector2(250, 406)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_pre_pit"]
+size = Vector2(220, 540)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_pit"]
+size = Vector2(466, 390)
+
+[sub_resource type="RectangleShape2D" id="Rect_overhead_beam"]
+size = Vector2(210, 180)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_l2"]
+size = Vector2(444, 530)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_i2"]
+size = Vector2(630, 340)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b1_1"]
+size = Vector2(500, 460)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b1_trench"]
+size = Vector2(850, 340)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b1_2"]
+size = Vector2(550, 550)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b1_end"]
+size = Vector2(405, 540)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b2_mid"]
+size = Vector2(468, 290)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b2_tower"]
+size = Vector2(412, 640)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b2_conduit"]
+size = Vector2(746, 380)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b2_end"]
+size = Vector2(304, 540)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_canyon_lower"]
+size = Vector2(1430, 410)
+
+[sub_resource type="RectangleShape2D" id="Rect_barricade_lintel_b3"]
+size = Vector2(36, 71)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b3_converge"]
+size = Vector2(340, 530)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_b3_step1"]
+size = Vector2(400, 300)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_boss"]
+size = Vector2(2110, 340)
+
+[sub_resource type="RectangleShape2D" id="Rect_heal_gate"]
+size = Vector2(12, 240)
+
+[sub_resource type="RectangleShape2D" id="Rect_car"]
+size = Vector2(56, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_conduit_roof"]
+size = Vector2(280, 360)
+
+[sub_resource type="RectangleShape2D" id="Rect_conduit_b2"]
+size = Vector2(260, 140)
+
+[sub_resource type="RectangleShape2D" id="Rect_conduit_b3"]
+size = Vector2(260, 115)
+
+[sub_resource type="RectangleShape2D" id="Rect_shaft_left"]
+size = Vector2(36, 300)
+
+[sub_resource type="RectangleShape2D" id="Rect_shaft_right"]
+size = Vector2(36, 340)
+
+[sub_resource type="RectangleShape2D" id="Rect_climb_210"]
+size = Vector2(32, 210)
+
+[sub_resource type="RectangleShape2D" id="Rect_tower1_left"]
+size = Vector2(36, 310)
+
+[sub_resource type="RectangleShape2D" id="Rect_tower1_right"]
+size = Vector2(36, 350)
+
+[sub_resource type="RectangleShape2D" id="Rect_tower2_left"]
+size = Vector2(32, 120)
+
+[sub_resource type="RectangleShape2D" id="Rect_tower2_right"]
+size = Vector2(32, 160)
+
+[sub_resource type="RectangleShape2D" id="Rect_canyon_climb"]
+size = Vector2(32, 120)
+
+[sub_resource type="RectangleShape2D" id="Rect_floating_plat"]
+size = Vector2(96, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_100"]
+size = Vector2(100, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_120"]
+size = Vector2(120, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_170"]
+size = Vector2(170, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_180"]
+size = Vector2(180, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_230"]
+size = Vector2(230, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_240"]
+size = Vector2(240, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_280"]
+size = Vector2(280, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_300"]
+size = Vector2(300, 20)
+
+[node name="TheHeap" type="Node2D"]
+script = ExtResource("1_ctrl")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="SkyLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.06, 0.03)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/SkyLayer"]
+position = Vector2(0, -80)
+scale = Vector2(1, 1.65)
+texture = ExtResource("2_bg1")
+centered = false
+
+[node name="DistantScrapLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.18, 0.08)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/DistantScrapLayer"]
+position = Vector2(0, 145)
+scale = Vector2(1, 1.35)
+texture = ExtResource("3_bg2")
+centered = false
+
+[node name="MidgroundPipesLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.38, 0.15)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/MidgroundPipesLayer"]
+position = Vector2(0, 185)
+scale = Vector2(1, 1.3)
+texture = ExtResource("4_bg3")
+centered = false
+
+[node name="ForegroundGirdersLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.62, 0.22)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/ForegroundGirdersLayer"]
+position = Vector2(0, 235)
+scale = Vector2(1, 1.25)
+texture = ExtResource("5_bg4")
+centered = false
+
+[node name="TerrainVisuals" type="Node2D" parent="."]
+z_index = -2
+
+[node name="Zone1LowerFill" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.11, 0.12, 0.15, 1)
+polygon = PackedVector2Array(0, 780, 1868, 780, 1868, 980, 0, 980)
+
+[node name="Zone1UpperAndSecAFill" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.11, 0.12, 0.15, 1)
+polygon = PackedVector2Array(1868, 440, 2920, 440, 2920, 530, 3746, 530, 3746, 320, 4120, 320, 4640, 574, 4640, 666, 4950, 666, 4950, 574, 5200, 574, 5480, 440, 5700, 440, 5940, 590, 6406, 590, 6406, 980, 1868, 980)
+
+[node name="Zone2AndB1Fill" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.11, 0.12, 0.15, 1)
+polygon = PackedVector2Array(6406, 450, 6850, 450, 7170, 640, 7800, 640, 8040, 520, 8540, 520, 8540, 640, 9390, 640, 9390, 430, 9940, 430, 9940, 980, 6406, 980)
+
+[node name="B1EndAndSlide1Fill" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.11, 0.12, 0.15, 1)
+polygon = PackedVector2Array(10745, 440, 11150, 440, 11650, 690, 11650, 980, 10745, 980)
+
+[node name="B2TowerAndSlide2Fill" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.11, 0.12, 0.15, 1)
+polygon = PackedVector2Array(11980, 690, 12448, 690, 12448, 340, 12860, 340, 13380, 600, 13380, 980, 11980, 980)
+
+[node name="B2ConduitAndCanyonFill" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.11, 0.12, 0.15, 1)
+polygon = PackedVector2Array(13700, 600, 14446, 600, 14446, 440, 14750, 440, 14750, 570, 16180, 570, 16180, 450, 16520, 450, 17040, 700, 17040, 980, 13700, 980)
+
+[node name="B3StepsAndBossFill" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.11, 0.12, 0.15, 1)
+polygon = PackedVector2Array(17340, 680, 17740, 680, 17740, 640, 19850, 640, 19850, 980, 17340, 980)
+
+[node name="SlopeSlideATopStrip" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.35, 0.31, 0.24, 1)
+polygon = PackedVector2Array(4120, 320, 4640, 574, 4640, 594, 4120, 340)
+
+[node name="UpSlopeATopStrip" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.28, 0.31, 0.36, 1)
+polygon = PackedVector2Array(5200, 574, 5480, 440, 5480, 458, 5200, 592)
+
+[node name="Slope1TopStrip" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.28, 0.31, 0.36, 1)
+polygon = PackedVector2Array(5700, 440, 5940, 590, 5940, 608, 5700, 458)
+
+[node name="Slope2TopStrip" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.28, 0.31, 0.36, 1)
+polygon = PackedVector2Array(6850, 450, 7170, 640, 7170, 658, 6850, 468)
+
+[node name="UpSlopeB1TopStrip" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.28, 0.31, 0.36, 1)
+polygon = PackedVector2Array(7800, 640, 8040, 520, 8040, 538, 7800, 658)
+
+[node name="SlopeSlideB2_1TopStrip" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.35, 0.31, 0.24, 1)
+polygon = PackedVector2Array(11150, 440, 11650, 690, 11650, 710, 11150, 460)
+
+[node name="SlopeSlideB2_2TopStrip" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.35, 0.31, 0.24, 1)
+polygon = PackedVector2Array(12860, 340, 13380, 600, 13380, 620, 12860, 360)
+
+[node name="SlopeSlideB3TopStrip" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.35, 0.31, 0.24, 1)
+polygon = PackedVector2Array(16520, 450, 17040, 700, 17040, 720, 16520, 470)
+
+[node name="RightWallVisual" type="Polygon2D" parent="TerrainVisuals"]
+color = Color(0.09, 0.1, 0.13, 1)
+polygon = PackedVector2Array(19800, -120, 19890, -120, 19890, 980, 19800, 980)
+
+[node name="FloorTileStrips" type="Node2D" parent="."]
+z_index = -1
+
+[node name="StripLower" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(934, 800)
+region_enabled = true
+region_rect = Rect2(0, 0, 1868, 40)
+
+[node name="StripUpper" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(2394, 460)
+region_enabled = true
+region_rect = Rect2(0, 0, 1052, 40)
+
+[node name="StripSecARecov" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(3333, 550)
+region_enabled = true
+region_rect = Rect2(0, 0, 826, 40)
+
+[node name="StripSlideLaunchA" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(3933, 340)
+region_enabled = true
+region_rect = Rect2(0, 0, 374, 40)
+
+[node name="StripRecovA" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(4795, 686)
+region_enabled = true
+region_rect = Rect2(0, 0, 310, 40)
+
+[node name="StripSecALanding" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(5075, 594)
+region_enabled = true
+region_rect = Rect2(0, 0, 250, 40)
+
+[node name="StripPrePit" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(5590, 460)
+region_enabled = true
+region_rect = Rect2(0, 0, 220, 40)
+
+[node name="StripPit" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(6173, 610)
+region_enabled = true
+region_rect = Rect2(0, 0, 466, 40)
+
+[node name="StripL2" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(6628, 470)
+region_enabled = true
+region_rect = Rect2(0, 0, 444, 40)
+
+[node name="StripI2" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(7485, 660)
+region_enabled = true
+region_rect = Rect2(0, 0, 630, 40)
+
+[node name="StripB1_1" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(8290, 540)
+region_enabled = true
+region_rect = Rect2(0, 0, 500, 40)
+
+[node name="StripB1_Trench" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(8965, 660)
+region_enabled = true
+region_rect = Rect2(0, 0, 850, 40)
+
+[node name="StripB1_2" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(9665, 450)
+region_enabled = true
+region_rect = Rect2(0, 0, 550, 40)
+
+[node name="StripB1_End" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(10947.5, 460)
+region_enabled = true
+region_rect = Rect2(0, 0, 405, 40)
+
+[node name="StripB2_Mid" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(12214, 710)
+region_enabled = true
+region_rect = Rect2(0, 0, 468, 40)
+
+[node name="StripB2_TowerTop" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(12654, 360)
+region_enabled = true
+region_rect = Rect2(0, 0, 412, 40)
+
+[node name="StripB2_Conduit" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(14073, 620)
+region_enabled = true
+region_rect = Rect2(0, 0, 746, 40)
+
+[node name="StripB2_End" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(14598, 460)
+region_enabled = true
+region_rect = Rect2(0, 0, 304, 40)
+
+[node name="StripCanyonLower" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(15465, 590)
+region_enabled = true
+region_rect = Rect2(0, 0, 1430, 40)
+
+[node name="StripB3_Converge" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(16350, 470)
+region_enabled = true
+region_rect = Rect2(0, 0, 340, 40)
+
+[node name="StripB3_Step1" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(17540, 700)
+region_enabled = true
+region_rect = Rect2(0, 0, 400, 40)
+
+[node name="StripBoss" type="Sprite2D" parent="FloorTileStrips"]
+position = Vector2(18795, 660)
+region_enabled = true
+region_rect = Rect2(0, 0, 2110, 40)
+
+[node name="BrokenRobotsMound" type="Sprite2D" parent="."]
+z_index = 0
+position = Vector2(140, 762)
+
+[node name="StaticGeometry" type="StaticBody2D" parent="."]
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="LeftBoundary" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(-10, 420)
+shape = SubResource("Rect_left_bound")
+
+[node name="RightBoundary" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(19830, 420)
+shape = SubResource("Rect_right_bound")
+
+[node name="ChuteLeft" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(70, 400)
+shape = SubResource("Rect_chute_wall")
+
+[node name="ChuteRight" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(210, 400)
+shape = SubResource("Rect_chute_wall")
+
+[node name="FloorLower" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(934, 880)
+shape = SubResource("Rect_floor_lower")
+
+[node name="BarricadeLintel" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(1610, 568)
+shape = SubResource("Rect_barricade_lintel")
+
+[node name="FloorUpper" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(2394, 710)
+shape = SubResource("Rect_floor_upper")
+
+[node name="SecARecoveryFloor" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(3333, 755)
+shape = SubResource("Rect_sec_a_recov")
+
+[node name="FloorSlideLaunchA" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(3933, 650)
+shape = SubResource("Rect_floor_slide_launch_a")
+
+[node name="SlopeSlideA" type="CollisionPolygon2D" parent="StaticGeometry"]
+polygon = PackedVector2Array(4120, 320, 4640, 574, 4640, 980, 4120, 980)
+
+[node name="RecoveryCatwalkA" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(4795, 823)
+shape = SubResource("Rect_recov_catwalk_a")
+
+[node name="FloorSecALanding" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(5075, 777)
+shape = SubResource("Rect_sec_a_landing")
+
+[node name="UpSlopeA" type="CollisionPolygon2D" parent="StaticGeometry"]
+polygon = PackedVector2Array(5200, 574, 5480, 440, 5480, 980, 5200, 980)
+
+[node name="FloorPrePit" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(5590, 710)
+shape = SubResource("Rect_floor_pre_pit")
+
+[node name="SlopeToPit" type="CollisionPolygon2D" parent="StaticGeometry"]
+polygon = PackedVector2Array(5700, 440, 5940, 590, 5940, 980, 5700, 980)
+
+[node name="FloorPit" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(6173, 785)
+shape = SubResource("Rect_floor_pit")
+
+[node name="OverheadDashBeam" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(6305, 307)
+shape = SubResource("Rect_overhead_beam")
+
+[node name="FloorL2" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(6628, 715)
+shape = SubResource("Rect_floor_l2")
+
+[node name="SlopeToBoss" type="CollisionPolygon2D" parent="StaticGeometry"]
+polygon = PackedVector2Array(6850, 450, 7170, 640, 7170, 980, 6850, 980)
+
+[node name="FloorI2" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(7485, 810)
+shape = SubResource("Rect_floor_i2")
+
+[node name="UpSlopeB1" type="CollisionPolygon2D" parent="StaticGeometry"]
+polygon = PackedVector2Array(7800, 640, 8040, 520, 8040, 980, 7800, 980)
+
+[node name="FloorB1_1" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(8290, 750)
+shape = SubResource("Rect_floor_b1_1")
+
+[node name="FloorB1_Trench" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(8965, 810)
+shape = SubResource("Rect_floor_b1_trench")
+
+[node name="FloorB1_2" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(9665, 705)
+shape = SubResource("Rect_floor_b1_2")
+
+[node name="FloorB1_End" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(10947.5, 710)
+shape = SubResource("Rect_floor_b1_end")
+
+[node name="SlopeSlideB2_1" type="CollisionPolygon2D" parent="StaticGeometry"]
+polygon = PackedVector2Array(11150, 440, 11650, 690, 11650, 980, 11150, 980)
+
+[node name="FloorB2_Mid" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(12214, 835)
+shape = SubResource("Rect_floor_b2_mid")
+
+[node name="FloorB2_TowerTop" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(12654, 660)
+shape = SubResource("Rect_floor_b2_tower")
+
+[node name="SlopeSlideB2_2" type="CollisionPolygon2D" parent="StaticGeometry"]
+polygon = PackedVector2Array(12860, 340, 13380, 600, 13380, 980, 12860, 980)
+
+[node name="FloorB2_Conduit" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(14073, 790)
+shape = SubResource("Rect_floor_b2_conduit")
+
+[node name="FloorB2_End" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(14598, 710)
+shape = SubResource("Rect_floor_b2_end")
+
+[node name="FloorCanyonLower" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(15465, 775)
+shape = SubResource("Rect_floor_canyon_lower")
+
+[node name="BarricadeLintelB3" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(15780, 470.5)
+shape = SubResource("Rect_barricade_lintel_b3")
+
+[node name="FloorB3_Converge" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(16350, 715)
+shape = SubResource("Rect_floor_b3_converge")
+
+[node name="SlopeSlideB3" type="CollisionPolygon2D" parent="StaticGeometry"]
+polygon = PackedVector2Array(16520, 450, 17040, 700, 17040, 980, 16520, 980)
+
+[node name="FloorB3_Step1" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(17540, 830)
+shape = SubResource("Rect_floor_b3_step1")
+
+[node name="FloorBoss" type="CollisionShape2D" parent="StaticGeometry"]
+position = Vector2(18795, 810)
+shape = SubResource("Rect_floor_boss")
+
+[node name="HealGate" type="StaticBody2D" parent="."]
+position = Vector2(520, 660)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HealGate"]
+shape = SubResource("Rect_heal_gate")
+
+[node name="GateLabel" type="Label" parent="HealGate"]
+z_index = 12
+offset_left = -95.0
+offset_top = -36.0
+offset_right = 95.0
+offset_bottom = 2.0
+theme_override_colors/font_color = Color(1, 0.72, 0.26, 1)
+theme_override_font_sizes/font_size = 10
+text = "VINDECA-TE [H] / [I]
+PENTRU A CONTINUA"
+horizontal_alignment = 1
+
+[node name="CrushedCarObstacle1" type="StaticBody2D" parent="."]
+position = Vector2(760, 768)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="CrushedCarObstacle1"]
+texture = ExtResource("7_car")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CrushedCarObstacle1"]
+shape = SubResource("Rect_car")
+
+[node name="CrushedCarB1" type="StaticBody2D" parent="."]
+position = Vector2(9560, 418)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="CrushedCarB1"]
+texture = ExtResource("7_car")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CrushedCarB1"]
+shape = SubResource("Rect_car")
+
+[node name="ScrapConduitTunnel" type="StaticBody2D" parent="."]
+position = Vector2(1260, 760)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="ScrapConduitTunnel"]
+position = Vector2(0, -180)
+texture = ExtResource("8_conduit")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ScrapConduitTunnel"]
+position = Vector2(0, -180)
+shape = SubResource("Rect_conduit_roof")
+
+[node name="ScrapConduitB2" type="StaticBody2D" parent="."]
+position = Vector2(13960, 510)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="ScrapConduitB2"]
+texture = ExtResource("19_conduit_short")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ScrapConduitB2"]
+shape = SubResource("Rect_conduit_b2")
+
+[node name="CanyonTrenchConduit" type="StaticBody2D" parent="."]
+position = Vector2(15440, 492.5)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="CanyonTrenchConduit"]
+texture = ExtResource("19_conduit_short")
+region_enabled = true
+region_rect = Rect2(0, 25, 260, 115)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CanyonTrenchConduit"]
+shape = SubResource("Rect_conduit_b3")
+
+[node name="ScrapBarricade" parent="." instance=ExtResource("10_barricade")]
+position = Vector2(1610, 748)
+
+[node name="ScrapBarricadeB3" parent="." instance=ExtResource("10_barricade")]
+position = Vector2(15780, 538)
+
+[node name="ShaftWallLeft" type="StaticBody2D" parent="."]
+position = Vector2(1770, 565)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="ShaftWallLeft"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 300)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShaftWallLeft"]
+shape = SubResource("Rect_shaft_left")
+
+[node name="ShaftWallRight" type="StaticBody2D" parent="."]
+position = Vector2(1850, 610)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="ShaftWallRight"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 340)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShaftWallRight"]
+shape = SubResource("Rect_shaft_right")
+
+[node name="ClimbBoosterA" type="StaticBody2D" parent="."]
+position = Vector2(3730, 425)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="ClimbBoosterA"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 210)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClimbBoosterA"]
+shape = SubResource("Rect_climb_210")
+
+[node name="ClimbWallB1_Exit" type="StaticBody2D" parent="."]
+position = Vector2(9374, 535)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="ClimbWallB1_Exit"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 210)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClimbWallB1_Exit"]
+shape = SubResource("Rect_climb_210")
+
+[node name="Tower1Left" type="StaticBody2D" parent="."]
+position = Vector2(12350, 470)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Tower1Left"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 310)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tower1Left"]
+shape = SubResource("Rect_tower1_left")
+
+[node name="Tower1Right" type="StaticBody2D" parent="."]
+position = Vector2(12430, 515)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Tower1Right"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 350)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tower1Right"]
+shape = SubResource("Rect_tower1_right")
+
+[node name="Tower2Left" type="StaticBody2D" parent="."]
+position = Vector2(14354, 475)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Tower2Left"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 120)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tower2Left"]
+shape = SubResource("Rect_tower2_left")
+
+[node name="Tower2Right" type="StaticBody2D" parent="."]
+position = Vector2(14430, 520)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Tower2Right"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 160)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tower2Right"]
+shape = SubResource("Rect_tower2_right")
+
+[node name="CanyonExitClimb" type="StaticBody2D" parent="."]
+position = Vector2(16164, 510)
+collision_mask = 0
+script = ExtResource("6_climb")
+climbable = true
+metadata/climbable = true
+
+[node name="Sprite2D" type="Sprite2D" parent="CanyonExitClimb"]
+texture = ExtResource("9_girder")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 120)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CanyonExitClimb"]
+shape = SubResource("Rect_canyon_climb")
+
+[node name="FloatingPlatform" type="StaticBody2D" parent="."]
+position = Vector2(6168, 500)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatform"]
+region_enabled = true
+region_rect = Rect2(0, 0, 96, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatform"]
+shape = SubResource("Rect_floating_plat")
+
+[node name="FloatingPlatforms" type="Node2D" parent="."]
+
+[node name="PlatA1" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(3131, 410)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatA1"]
+region_enabled = true
+region_rect = Rect2(0, 0, 230, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatA1"]
+shape = SubResource("Rect_plat_230")
+
+[node name="PlatA2" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(3516, 380)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatA2"]
+region_enabled = true
+region_rect = Rect2(0, 0, 300, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatA2"]
+shape = SubResource("Rect_plat_300")
+
+[node name="PlatARecovStep" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(3308, 480)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatARecovStep"]
+region_enabled = true
+region_rect = Rect2(0, 0, 96, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatARecovStep"]
+shape = SubResource("Rect_floating_plat")
+
+[node name="PlatASlideStep" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(4820, 632)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatASlideStep"]
+region_enabled = true
+region_rect = Rect2(0, 0, 96, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatASlideStep"]
+shape = SubResource("Rect_floating_plat")
+
+[node name="PlatB1_A" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(8760, 485)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatB1_A"]
+region_enabled = true
+region_rect = Rect2(0, 0, 180, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatB1_A"]
+shape = SubResource("Rect_plat_180")
+
+[node name="PlatB1_B" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(9110, 440)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatB1_B"]
+region_enabled = true
+region_rect = Rect2(0, 0, 240, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatB1_B"]
+shape = SubResource("Rect_plat_240")
+
+[node name="PlatB1_Recov" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(8920, 570)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatB1_Recov"]
+region_enabled = true
+region_rect = Rect2(0, 0, 120, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatB1_Recov"]
+shape = SubResource("Rect_plat_120")
+
+[node name="PlatB1_C" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(10185, 420)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatB1_C"]
+region_enabled = true
+region_rect = Rect2(0, 0, 180, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatB1_C"]
+shape = SubResource("Rect_plat_180")
+
+[node name="PlatB1_D" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(10520, 450)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatB1_D"]
+region_enabled = true
+region_rect = Rect2(0, 0, 170, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatB1_D"]
+shape = SubResource("Rect_plat_170")
+
+[node name="PlatB2_Safety1" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(11815, 730)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatB2_Safety1"]
+region_enabled = true
+region_rect = Rect2(0, 0, 100, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatB2_Safety1"]
+shape = SubResource("Rect_plat_100")
+
+[node name="PlatB2_Safety2" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(13540, 645)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatB2_Safety2"]
+region_enabled = true
+region_rect = Rect2(0, 0, 100, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatB2_Safety2"]
+shape = SubResource("Rect_plat_100")
+
+[node name="CanyonUpper1" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(15020, 425)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/CanyonUpper1"]
+region_enabled = true
+region_rect = Rect2(0, 0, 280, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/CanyonUpper1"]
+shape = SubResource("Rect_plat_280")
+
+[node name="CanyonUpper2" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(15460, 415)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/CanyonUpper2"]
+region_enabled = true
+region_rect = Rect2(0, 0, 300, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/CanyonUpper2"]
+shape = SubResource("Rect_plat_300")
+
+[node name="CanyonUpper3" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(15910, 425)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/CanyonUpper3"]
+region_enabled = true
+region_rect = Rect2(0, 0, 300, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/CanyonUpper3"]
+shape = SubResource("Rect_plat_300")
+
+[node name="PlatB3_Safety" type="StaticBody2D" parent="FloatingPlatforms"]
+position = Vector2(17190, 735)
+collision_mask = 0
+script = ExtResource("6_climb")
+metadata/climbable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="FloatingPlatforms/PlatB3_Safety"]
+region_enabled = true
+region_rect = Rect2(0, 0, 100, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloatingPlatforms/PlatB3_Safety"]
+shape = SubResource("Rect_plat_100")
+
+[node name="LootCrateL1" parent="." instance=ExtResource("12_crate")]
+position = Vector2(340, 764)
+
+[node name="LootCrateB1" parent="." instance=ExtResource("12_crate")]
+position = Vector2(10980, 424)
+show_heal_tutorial = false
+
+[node name="LootCrateB2" parent="." instance=ExtResource("12_crate")]
+position = Vector2(14660, 424)
+show_heal_tutorial = false
+
+[node name="CorpsePickupL2" parent="." instance=ExtResource("13_corpse")]
+position = Vector2(6580, 434)
+
+[node name="Player" parent="." instance=ExtResource("11_player")]
+position = Vector2(140, 500)
+
+[node name="TutorialMove" parent="." instance=ExtResource("14_tut")]
+position = Vector2(140, 724)
+tutorial_title = "[A / D] MISCARE"
+tutorial_desc = "Deplaseaza-te la dreapta
+Tine [SHIFT] pentru Sprint"
+prompt_subtitle = "Navigheaza prin The Heap"
+detection_radius = 150.0
+
+[node name="TutorialJump" parent="." instance=ExtResource("14_tut")]
+position = Vector2(710, 724)
+tutorial_title = "[SPACE] SARITURA"
+tutorial_desc = "Sari peste epava de masina"
+prompt_subtitle = "Obstacol industrial"
+detection_radius = 160.0
+
+[node name="TutorialCrouch" parent="." instance=ExtResource("14_tut")]
+position = Vector2(1090, 724)
+tutorial_title = "[S] / [DOWN] CROUCH"
+tutorial_desc = "Ghemuieste-te pe sub conducta
+(Spatiu 20px - crouch pentru a trece!)"
+prompt_subtitle = "Tunel cu tavan jos"
+detection_radius = 160.0
+
+[node name="TutorialMelee" parent="." instance=ExtResource("14_tut")]
+position = Vector2(1520, 724)
+tutorial_title = "[X] / [CLICK STANGA]"
+tutorial_desc = "Sparge baricada cu atacul melee"
+prompt_subtitle = "Fara arme? Foloseste bratul mecanic!"
+detection_radius = 160.0
+
+[node name="TutorialWallJump" parent="." instance=ExtResource("14_tut")]
+position = Vector2(1745, 724)
+tutorial_title = "WALL SLIDE & JUMP"
+tutorial_desc = "Tine [A]/[D] pe peretii cu dungi
+Apasa [SPACE] sa urci!"
+prompt_subtitle = "Peretii cu dungi galbene sunt escaladabili"
+detection_radius = 160.0
+
+[node name="TutorialSlideA" parent="." instance=ExtResource("14_tut")]
+position = Vector2(4000, 265)
+tutorial_title = "[S / DOWN] SLIDE PE PANTA"
+tutorial_desc = "Tine [S] pe rampa inclinata
+ca sa prinzi viteza mare!"
+prompt_subtitle = "Panta de accelerare"
+detection_radius = 175.0
+
+[node name="TutorialSlideJumpA" parent="." instance=ExtResource("14_tut")]
+position = Vector2(4550, 470)
+tutorial_title = "[SPACE] SARITURA CU VITEZA!"
+tutorial_desc = "Apasa [SPACE] la capatul pantei
+Viteza de slide se pastreaza in aer!"
+prompt_subtitle = "Sari peste prapastia larga!"
+detection_radius = 175.0
+
+[node name="TutorialDoubleJump" parent="." instance=ExtResource("14_tut")]
+position = Vector2(6030, 535)
+tutorial_title = "[SPACE x2] DOUBLE JUMP"
+tutorial_desc = "Apasa [SPACE] din nou in aer
+pentru a urca pe platforma"
+prompt_subtitle = "Salt dublu aerian"
+detection_radius = 160.0
+
+[node name="TutorialDash" parent="." instance=ExtResource("14_tut")]
+position = Vector2(6168, 442)
+tutorial_title = "[C] CYBER DASH"
+tutorial_desc = "Sari + [C] Dash in aer
+pentru a trece prapastia!"
+prompt_subtitle = "Impuls cibernetic orizontal"
+detection_radius = 150.0
+
+[node name="EnemyCrawlerI1" parent="." instance=ExtResource("15_crawler")]
+position = Vector2(2200, 428)
+patrol_distance = 130.0
+
+[node name="EnemyMiniCrawlerA1" parent="." instance=ExtResource("16_mini_crawler")]
+position = Vector2(3131, 391)
+patrol_distance = 80.0
+
+[node name="EnemyCrawlerA1" parent="." instance=ExtResource("15_crawler")]
+position = Vector2(3516, 358)
+patrol_distance = 110.0
+
+[node name="EnemyDroneI2A" parent="." instance=ExtResource("17_drone")]
+position = Vector2(7330, 520)
+patrol_distance = 105.0
+
+[node name="EnemyMiniCrawlerI2" parent="." instance=ExtResource("16_mini_crawler")]
+position = Vector2(7440, 631)
+patrol_distance = 120.0
+
+[node name="EnemyDroneI2B" parent="." instance=ExtResource("17_drone")]
+position = Vector2(7560, 485)
+patrol_distance = 115.0
+zigzag_movement = true
+
+[node name="EnemyCrawlerB1_1" parent="." instance=ExtResource("15_crawler")]
+position = Vector2(8290, 508)
+patrol_distance = 140.0
+
+[node name="EnemyDroneB1_Std1" parent="." instance=ExtResource("17_drone")]
+position = Vector2(8400, 390)
+patrol_distance = 130.0
+
+[node name="EnemyDroneB1_Zig1" parent="." instance=ExtResource("17_drone")]
+position = Vector2(8830, 355)
+patrol_distance = 125.0
+zigzag_movement = true
+
+[node name="EnemyMiniCrawlerB1_1" parent="." instance=ExtResource("16_mini_crawler")]
+position = Vector2(9110, 421)
+patrol_distance = 85.0
+
+[node name="EnemyDroneB1_Std2" parent="." instance=ExtResource("17_drone")]
+position = Vector2(9680, 305)
+patrol_distance = 135.0
+
+[node name="EnemyMiniCrawlerB1_2" parent="." instance=ExtResource("16_mini_crawler")]
+position = Vector2(9750, 421)
+patrol_distance = 110.0
+
+[node name="EnemyDroneB1_Zig2" parent="." instance=ExtResource("17_drone")]
+position = Vector2(10290, 290)
+patrol_distance = 140.0
+zigzag_movement = true
+
+[node name="EnemyDroneB2_Zig1" parent="." instance=ExtResource("17_drone")]
+position = Vector2(11820, 540)
+patrol_distance = 115.0
+zigzag_movement = true
+
+[node name="EnemyMiniCrawlerB2_1" parent="." instance=ExtResource("16_mini_crawler")]
+position = Vector2(12160, 681)
+patrol_distance = 110.0
+
+[node name="EnemyCrawlerB2_1" parent="." instance=ExtResource("15_crawler")]
+position = Vector2(12660, 328)
+patrol_distance = 110.0
+
+[node name="EnemyDroneB2_Std1" parent="." instance=ExtResource("17_drone")]
+position = Vector2(13540, 455)
+patrol_distance = 110.0
+
+[node name="EnemyCrawlerB2_2" parent="." instance=ExtResource("15_crawler")]
+position = Vector2(14215, 588)
+patrol_distance = 85.0
+
+[node name="EnemyDroneB2_Zig2" parent="." instance=ExtResource("17_drone")]
+position = Vector2(14220, 455)
+patrol_distance = 100.0
+zigzag_movement = true
+
+[node name="EnemyCrawlerB3_Trench" parent="." instance=ExtResource("15_crawler")]
+position = Vector2(15060, 558)
+patrol_distance = 160.0
+
+[node name="EnemyDroneB3_Zig1" parent="." instance=ExtResource("17_drone")]
+position = Vector2(15040, 295)
+patrol_distance = 130.0
+zigzag_movement = true
+
+[node name="EnemyDroneB3_Zig2" parent="." instance=ExtResource("17_drone")]
+position = Vector2(15890, 295)
+patrol_distance = 130.0
+zigzag_movement = true
+
+[node name="EnemyMiniCrawlerB3_1" parent="." instance=ExtResource("16_mini_crawler")]
+position = Vector2(17540, 671)
+patrol_distance = 110.0
+
+[node name="EnemyDroneB3_Std1" parent="." instance=ExtResource("17_drone")]
+position = Vector2(17520, 555)
+patrol_distance = 120.0
+
+[node name="EnemyCrawlerB3_Final" parent="." instance=ExtResource("15_crawler")]
+position = Vector2(17920, 628)
+patrol_distance = 110.0
+
+[node name="EnemyMiniCrawlerB3_2" parent="." instance=ExtResource("16_mini_crawler")]
+position = Vector2(18040, 631)
+patrol_distance = 90.0
+
+[node name="EnemyDroneB3_Zig3" parent="." instance=ExtResource("17_drone")]
+position = Vector2(17960, 505)
+patrol_distance = 135.0
+zigzag_movement = true
+
+[node name="BossCrusher" parent="." instance=ExtResource("18_boss")]
+position = Vector2(19350, 581)
+arena_left = 18850.0
+arena_right = 19800.0
+floor_y = 640.0
+boss_standing_y = 581.0
+trigger_x = 18880.0
+dormant_pos = Vector2(19350, 100)
+boss_checkpoint = Vector2(18740, 610)

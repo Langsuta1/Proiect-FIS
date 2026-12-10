@@ -1,23 +1,23 @@
-[gd_scene load_steps=4 format=3 uid="uid://dropped_item_v9"]
+[gd_scene format=3 uid="uid://chgycqhhmv6g1"]
 
-[ext_resource type="Script" path="res://scripts/dropped_item.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/cyber_pan_32x32.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://d4lyfirh7adyy" path="res://scripts/dropped_item.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://c2epderb80epf" path="res://assets/cyber_pan_32x32.png" id="2_tex"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
 radius = 28.0
 
-[node name="DroppedItem" type="Area2D"]
+[node name="DroppedItem" type="Area2D" unique_id=1771406958]
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("1_item")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1588000025]
 shape = SubResource("CircleShape2D_pickup")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1820048230]
 texture = ExtResource("2_tex")
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=242108994]
 offset_left = -100.0
 offset_top = -32.0
 offset_right = 100.0
@@ -28,7 +28,7 @@ theme_override_font_sizes/font_size = 11
 text = "CYBER FRYING PAN"
 horizontal_alignment = 1
 
-[node name="Prompt" type="Label" parent="."]
+[node name="Prompt" type="Label" parent="." unique_id=545029493]
 visible = false
 offset_left = -100.0
 offset_top = -46.0

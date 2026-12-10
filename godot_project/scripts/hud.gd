@@ -12,6 +12,7 @@ extends CanvasLayer
 @onready var weapon_secondary_lbl: Label = $WeaponCard/VBox/SecondaryLbl
 @onready var grenade_lbl: Label = $WeaponCard/VBox/GrenadeLbl
 @onready var bandage_lbl: Label = get_node_or_null("WeaponCard/VBox/BandageLbl")
+@onready var map_badge_btn: Button = get_node_or_null("MapBadge")
 
 @onready var boss_panel: Panel = $BossPanel
 @onready var boss_bar: ProgressBar = $BossPanel/BossBar
@@ -23,10 +24,13 @@ extends CanvasLayer
 @onready var backpack_grid: GridContainer = $InventoryModal/Panel/HBox/RightCol/BackpackGrid
 
 const PauseMenuClass = preload("res://scripts/pause_menu.gd")
+const WORLD_MAP_SCENE_PATH: String = "res://scenes/world_map.tscn"
 
 var selected_slot_loc: String = ""
 var selected_slot_idx: int = -1
 var pause_menu: Control = null
+var world_map_instance: Node = null
+var _map_was_open_at_frame_start: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -37,6 +41,8 @@ func _ready() -> void:
 
 	pause_menu = PauseMenuClass.new()
 	add_child(pause_menu)
+
+	_setup_map_badge()
 
 	slot_main_ui.slot_type = "main"
 	slot_main_ui.slot_index = 0
@@ -56,13 +62,95 @@ func _ready() -> void:
 	_setup_backpack_slots()
 	_update_hud_display()
 
+func _process(_dt: float) -> void:
+	_map_was_open_at_frame_start = _is_world_map_open()
+
+func _setup_map_badge() -> void:
+	if not map_badge_btn:
+		return
+	map_badge_btn.focus_mode = Control.FOCUS_NONE
+	var sb_norm := StyleBoxFlat.new()
+	sb_norm.bg_color = Color(0.05, 0.09, 0.15, 0.82)
+	sb_norm.border_color = Color(0.22, 0.78, 0.98, 0.65)
+	sb_norm.set_border_width_all(1)
+	sb_norm.set_corner_radius_all(5)
+	var sb_hover := sb_norm.duplicate()
+	sb_hover.bg_color = Color(0.09, 0.18, 0.28, 0.94)
+	sb_hover.border_color = Color(0.35, 0.92, 1.0, 0.95)
+	map_badge_btn.add_theme_stylebox_override("normal", sb_norm)
+	map_badge_btn.add_theme_stylebox_override("hover", sb_hover)
+	map_badge_btn.add_theme_stylebox_override("pressed", sb_hover)
+	map_badge_btn.pressed.connect(func():
+		if pause_menu and pause_menu.visible:
+			return
+		_close_inventory()
+		toggle_world_map()
+	)
+
+func _get_or_create_world_map() -> Node:
+	if is_instance_valid(world_map_instance):
+		return world_map_instance
+	var existing := get_tree().get_first_node_in_group("world_map")
+	if is_instance_valid(existing):
+		world_map_instance = existing
+		return world_map_instance
+	if not ResourceLoader.exists(WORLD_MAP_SCENE_PATH):
+		return null
+	var map_scene = load(WORLD_MAP_SCENE_PATH)
+	if not map_scene:
+		return null
+	world_map_instance = map_scene.instantiate()
+	if world_map_instance is CanvasLayer and world_map_instance.layer <= layer:
+		world_map_instance.layer = layer + 10
+	add_child(world_map_instance)
+	return world_map_instance
+
+func _is_world_map_open() -> bool:
+	if not is_instance_valid(world_map_instance):
+		return false
+	if world_map_instance.has_method("is_open"):
+		return bool(world_map_instance.is_open())
+	return bool(world_map_instance.get("visible"))
+
+func toggle_world_map() -> void:
+	var wm := _get_or_create_world_map()
+	if not is_instance_valid(wm):
+		return
+	if not _is_world_map_open():
+		_close_inventory()
+	if wm.has_method("toggle_map"):
+		wm.toggle_map()
+	elif "visible" in wm:
+		wm.visible = not wm.visible
+
+func open_world_map() -> void:
+	var wm := _get_or_create_world_map()
+	if not is_instance_valid(wm):
+		return
+	_close_inventory()
+	if wm.has_method("open_map"):
+		wm.open_map()
+	elif wm.has_method("toggle_map") and not _is_world_map_open():
+		wm.toggle_map()
+
+func close_world_map() -> void:
+	if not is_instance_valid(world_map_instance):
+		return
+	if world_map_instance.has_method("close_map"):
+		world_map_instance.close_map()
+	elif "visible" in world_map_instance:
+		world_map_instance.visible = false
+
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
-		if pause_menu and pause_menu.visible:
+		if (pause_menu and pause_menu.visible) or _is_world_map_open():
 			return
 		_toggle_inventory()
 	elif event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.is_pressed() and not event.is_echo() and event.keycode == KEY_ESCAPE):
-		if inv_modal and inv_modal.visible:
+		if _is_world_map_open():
+			close_world_map()
+			get_viewport().set_input_as_handled()
+		elif inv_modal and inv_modal.visible:
 			_close_inventory()
 			get_viewport().set_input_as_handled()
 		elif pause_menu:
@@ -71,6 +159,24 @@ func _input(event: InputEvent) -> void:
 			else:
 				pause_menu.open_pause_menu()
 			get_viewport().set_input_as_handled()
+
+func _unhandled_input(event: InputEvent) -> void:
+	var is_map_press: bool = false
+	if InputMap.has_action("world_map") and event.is_action_pressed("world_map"):
+		is_map_press = true
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo() and event.keycode == KEY_M:
+		is_map_press = true
+
+	if is_map_press:
+		if pause_menu and pause_menu.visible:
+			return
+		# If world_map already closed itself on this frame's event, do not re-open it
+		if _map_was_open_at_frame_start and not _is_world_map_open():
+			get_viewport().set_input_as_handled()
+			return
+		_close_inventory()
+		toggle_world_map()
+		get_viewport().set_input_as_handled()
 
 func _toggle_inventory() -> void:
 	if inv_modal:
@@ -149,8 +255,8 @@ func _update_hud_display() -> void:
 	if shield_fill: shield_fill.size.x = 180.0 * shield_pct
 	if shield_label: shield_label.text = "SHIELD: " + str(int(GameManager.player_shield)) + " / " + str(int(GameManager.player_max_shield))
 
-	var m_name = GameManager.main_hand.get("name", "EMPTY")
-	var s_name = GameManager.secondary_hand.get("name", "EMPTY")
+	var m_name: String = "UNARMED" if GameManager.main_hand.is_empty() else str(GameManager.main_hand.get("name", "UNARMED"))
+	var s_name: String = "EMPTY" if GameManager.secondary_hand.is_empty() else str(GameManager.secondary_hand.get("name", "EMPTY"))
 	if weapon_primary_lbl: weapon_primary_lbl.text = "MAIN HAND: " + m_name.to_upper()
 	if weapon_secondary_lbl: weapon_secondary_lbl.text = "SECONDARY: " + s_name.to_upper()
 	if grenade_lbl:

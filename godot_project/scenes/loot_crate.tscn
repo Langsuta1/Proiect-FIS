@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://1wf8b52bpn2d"]
+
+[ext_resource type="Script" uid="uid://38xxrhavjysi" path="res://scripts/loot_crate.gd" id="1_crate"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(76, 56)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.05, 0.08, 0.13, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.94, 0.58, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="LootCrate" type="Area2D" unique_id=1808099263]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_crate")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=497841503]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=650067118]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_interact")
+
+[node name="PromptPanel" type="PanelContainer" parent="." unique_id=735777063]
+visible = false
+z_index = 15
+offset_left = -74.0
+offset_top = -54.0
+offset_right = 74.0
+offset_bottom = -30.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
+
+[node name="PromptLabel" type="Label" parent="PromptPanel" unique_id=1241927088]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.98, 0.62, 1)
+theme_override_font_sizes/font_size = 10
+text = "[E] DESCHIDE CUTIA"
+horizontal_alignment = 1

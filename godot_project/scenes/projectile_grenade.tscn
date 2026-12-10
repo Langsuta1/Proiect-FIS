@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://grenade_projectile_scene"]
+[gd_scene format=3 uid="uid://cs4q1p116mc46"]
 
-[ext_resource type="Script" path="res://scripts/projectile_grenade.gd" id="1_grenade"]
-[ext_resource type="Texture2D" path="res://assets/grenade_frag_32x32.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://sadodj7sg2k1" path="res://scripts/projectile_grenade.gd" id="1_grenade"]
+[ext_resource type="Texture2D" uid="uid://bnr5feponbcoq" path="res://assets/grenade_frag_32x32.png" id="2_tex"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 7.0
@@ -9,21 +9,20 @@ radius = 7.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_blast"]
 radius = 75.0
 
-[node name="ProjectileGrenade" type="CharacterBody2D"]
+[node name="ProjectileGrenade" type="CharacterBody2D" unique_id=1178952245]
 collision_layer = 4
-collision_mask = 1
 script = ExtResource("1_grenade")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=6298]
 scale = Vector2(0.65, 0.65)
 texture = ExtResource("2_tex")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1048626694]
 shape = SubResource("CircleShape2D_body")
 
-[node name="BlastArea" type="Area2D" parent="."]
+[node name="BlastArea" type="Area2D" parent="." unique_id=1013052967]
 collision_layer = 0
 collision_mask = 9
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BlastArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlastArea" unique_id=1588444957]
 shape = SubResource("CircleShape2D_blast")

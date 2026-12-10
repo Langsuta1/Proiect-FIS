@@ -1,7 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://drone_v3_safe"]
+[gd_scene format=3 uid="uid://cbaemgaqpcl45"]
 
-[ext_resource type="Script" path="res://scripts/enemy_drone.gd" id="1_drone"]
-[ext_resource type="Texture2D" path="res://assets/enemy_junk_drone_strip4.png" id="2_drone_tex"]
+[ext_resource type="Script" uid="uid://clc7v0kw4sagh" path="res://scripts/enemy_drone.gd" id="1_drone"]
+[ext_resource type="Texture2D" uid="uid://bq8qbcs4fkpyq" path="res://assets/enemy_junk_drone_strip4.png" id="2_drone_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(20, 16)
@@ -12,28 +12,27 @@ size = Vector2(24, 18)
 [sub_resource type="CircleShape2D" id="CircleShape2D_dmg"]
 radius = 14.0
 
-[node name="EnemyDrone" type="CharacterBody2D"]
+[node name="EnemyDrone" type="CharacterBody2D" unique_id=883479609]
 collision_layer = 8
-collision_mask = 1
 script = ExtResource("1_drone")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=754217021]
 texture = ExtResource("2_drone_tex")
 hframes = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1736518982]
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Hurtbox" type="Area2D" parent="." groups=["enemies"]]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1150839680 groups=["enemies"]]
 collision_layer = 8
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1320468531]
 shape = SubResource("RectangleShape2D_hurt")
 
-[node name="DamageArea" type="Area2D" parent="."]
+[node name="DamageArea" type="Area2D" parent="." unique_id=1604206985]
 collision_layer = 0
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea" unique_id=477140321]
 shape = SubResource("CircleShape2D_dmg")

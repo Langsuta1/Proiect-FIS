@@ -1,7 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://crawler_v3_safe"]
+[gd_scene format=3 uid="uid://c2aagkojao4gt"]
 
-[ext_resource type="Script" path="res://scripts/enemy_crawler.gd" id="1_crawler"]
-[ext_resource type="Texture2D" path="res://assets/enemy_scrap_crawler_strip4.png" id="2_crawler_tex"]
+[ext_resource type="Script" uid="uid://cmr18qgx502dk" path="res://scripts/enemy_crawler.gd" id="1_crawler"]
+[ext_resource type="Texture2D" uid="uid://d4bjv4mjnss6a" path="res://assets/enemy_scrap_crawler_strip4.png" id="2_crawler_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(24, 14)
@@ -12,31 +12,30 @@ size = Vector2(26, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dmg"]
 size = Vector2(28, 16)
 
-[node name="EnemyCrawler" type="CharacterBody2D"]
+[node name="EnemyCrawler" type="CharacterBody2D" unique_id=465413893]
 collision_layer = 8
-collision_mask = 1
 script = ExtResource("1_crawler")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1096744674]
 texture = ExtResource("2_crawler_tex")
 hframes = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1726987020]
 position = Vector2(0, 5)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Hurtbox" type="Area2D" parent="." groups=["enemies"]]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=177134106 groups=["enemies"]]
 collision_layer = 8
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1665648119]
 position = Vector2(0, 5)
 shape = SubResource("RectangleShape2D_hurt")
 
-[node name="DamageArea" type="Area2D" parent="."]
+[node name="DamageArea" type="Area2D" parent="." unique_id=629303245]
 collision_layer = 0
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea" unique_id=1916792044]
 position = Vector2(0, 5)
 shape = SubResource("RectangleShape2D_dmg")

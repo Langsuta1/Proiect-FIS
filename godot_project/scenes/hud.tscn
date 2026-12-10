@@ -1,51 +1,47 @@
-[gd_scene load_steps=9 format=3 uid="uid://hud_v9_drag_drop"]
+[gd_scene format=3 uid="uid://ci5w5haks2cyr"]
 
-[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
-[ext_resource type="Script" path="res://scripts/inventory_dimmer.gd" id="2_dimmer"]
+[ext_resource type="Script" uid="uid://j1ruwlh0t45r" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://hl22ybvbav6h" path="res://scripts/inventory_dimmer.gd" id="2_dimmer"]
 [ext_resource type="PackedScene" path="res://scenes/inventory_slot_ui.tscn" id="3_slot_ui"]
-[ext_resource type="Texture2D" path="res://assets/inv_banner_hotbar.png" id="4_b_hot"]
-[ext_resource type="Texture2D" path="res://assets/inv_banner_mainhand.png" id="5_b_main"]
-[ext_resource type="Texture2D" path="res://assets/inv_banner_sechand.png" id="6_b_sec"]
-[ext_resource type="Texture2D" path="res://assets/inv_banner_backpack.png" id="7_b_pack"]
+[ext_resource type="Texture2D" uid="uid://b2un4iqrbqtxq" path="res://assets/inv_banner_hotbar.png" id="4_b_hot"]
+[ext_resource type="Texture2D" uid="uid://csa6cbhb1sk4j" path="res://assets/inv_banner_mainhand.png" id="5_b_main"]
+[ext_resource type="Texture2D" uid="uid://cgcxcymotuyjh" path="res://assets/inv_banner_sechand.png" id="6_b_sec"]
+[ext_resource type="Texture2D" uid="uid://bt0thgduts48p" path="res://assets/inv_banner_backpack.png" id="7_b_pack"]
 
-[node name="HUD" type="CanvasLayer"]
+[node name="HUD" type="CanvasLayer" unique_id=412145950]
 layer = 100
 script = ExtResource("1_hud")
 
-[node name="HUDPanel" type="Panel" parent="."]
+[node name="HUDPanel" type="Panel" parent="." unique_id=2128604087]
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 240.0
 offset_bottom = 100.0
 
-[node name="VBox" type="VBoxContainer" parent="HUDPanel"]
+[node name="VBox" type="VBoxContainer" parent="HUDPanel" unique_id=1033913307]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
 offset_right = 216.0
 offset_bottom = 90.0
 
-[node name="HPContainer" type="Control" parent="HUDPanel/VBox"]
+[node name="HPContainer" type="Control" parent="HUDPanel/VBox" unique_id=1932713491]
 custom_minimum_size = Vector2(200, 20)
 layout_mode = 2
 
-[node name="HPTrack" type="ColorRect" parent="HUDPanel/VBox/HPContainer"]
+[node name="HPTrack" type="ColorRect" parent="HUDPanel/VBox/HPContainer" unique_id=903394600]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 180.0
 offset_bottom = 16.0
 color = Color(0.12, 0.16, 0.23, 1)
 
-[node name="HPFill" type="ColorRect" parent="HUDPanel/VBox/HPContainer/HPTrack"]
+[node name="HPFill" type="ColorRect" parent="HUDPanel/VBox/HPContainer/HPTrack" unique_id=1387818585]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 180.0
 offset_bottom = 16.0
 color = Color(0.93, 0.27, 0.27, 1)
 
-[node name="HPLabel" type="Label" parent="HUDPanel/VBox/HPContainer"]
+[node name="HPLabel" type="Label" parent="HUDPanel/VBox/HPContainer" unique_id=700641763]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 1.0
@@ -55,27 +51,23 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 10
 text = "ARMOR: 100 / 100"
 
-[node name="EPContainer" type="Control" parent="HUDPanel/VBox"]
+[node name="EPContainer" type="Control" parent="HUDPanel/VBox" unique_id=1055123991]
 custom_minimum_size = Vector2(200, 20)
 layout_mode = 2
 
-[node name="EPTrack" type="ColorRect" parent="HUDPanel/VBox/EPContainer"]
+[node name="EPTrack" type="ColorRect" parent="HUDPanel/VBox/EPContainer" unique_id=840462869]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 180.0
 offset_bottom = 16.0
 color = Color(0.12, 0.16, 0.23, 1)
 
-[node name="EPFill" type="ColorRect" parent="HUDPanel/VBox/EPContainer/EPTrack"]
+[node name="EPFill" type="ColorRect" parent="HUDPanel/VBox/EPContainer/EPTrack" unique_id=908197874]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 180.0
 offset_bottom = 16.0
 color = Color(0.22, 0.74, 0.97, 1)
 
-[node name="EPLabel" type="Label" parent="HUDPanel/VBox/EPContainer"]
+[node name="EPLabel" type="Label" parent="HUDPanel/VBox/EPContainer" unique_id=1738492311]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 1.0
@@ -85,27 +77,23 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 10
 text = "CORE STAMINA: 100 / 100"
 
-[node name="ShieldContainer" type="Control" parent="HUDPanel/VBox"]
+[node name="ShieldContainer" type="Control" parent="HUDPanel/VBox" unique_id=1120001835]
 custom_minimum_size = Vector2(200, 20)
 layout_mode = 2
 
-[node name="ShieldTrack" type="ColorRect" parent="HUDPanel/VBox/ShieldContainer"]
+[node name="ShieldTrack" type="ColorRect" parent="HUDPanel/VBox/ShieldContainer" unique_id=1527094536]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 180.0
 offset_bottom = 16.0
 color = Color(0.12, 0.16, 0.23, 1)
 
-[node name="ShieldFill" type="ColorRect" parent="HUDPanel/VBox/ShieldContainer/ShieldTrack"]
+[node name="ShieldFill" type="ColorRect" parent="HUDPanel/VBox/ShieldContainer/ShieldTrack" unique_id=1694638634]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 180.0
 offset_bottom = 16.0
 color = Color(0.02, 0.71, 0.83, 1)
 
-[node name="ShieldLabel" type="Label" parent="HUDPanel/VBox/ShieldContainer"]
+[node name="ShieldLabel" type="Label" parent="HUDPanel/VBox/ShieldContainer" unique_id=381323]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 1.0
@@ -115,51 +103,65 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 10
 text = "SHIELD: 50 / 50"
 
-[node name="WeaponCard" type="Panel" parent="."]
+[node name="WeaponCard" type="Panel" parent="." unique_id=2050868277]
 offset_left = 16.0
 offset_top = 432.0
 offset_right = 260.0
 offset_bottom = 530.0
 
-[node name="VBox" type="VBoxContainer" parent="WeaponCard"]
+[node name="VBox" type="VBoxContainer" parent="WeaponCard" unique_id=634042629]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
 offset_right = 236.0
 offset_bottom = 92.0
 
-[node name="PrimaryLbl" type="Label" parent="WeaponCard/VBox"]
+[node name="PrimaryLbl" type="Label" parent="WeaponCard/VBox" unique_id=165375205]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.22, 0.74, 0.97, 1)
 theme_override_font_sizes/font_size = 12
 text = "MAIN HAND: CYBER PAN"
 
-[node name="SecondaryLbl" type="Label" parent="WeaponCard/VBox"]
+[node name="SecondaryLbl" type="Label" parent="WeaponCard/VBox" unique_id=264674526]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 theme_override_font_sizes/font_size = 12
 text = "SECONDARY: BLASTER"
 
-[node name="GrenadeLbl" type="Label" parent="WeaponCard/VBox"]
+[node name="GrenadeLbl" type="Label" parent="WeaponCard/VBox" unique_id=1442601554]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.62, 0.04, 1)
 theme_override_font_sizes/font_size = 11
 text = "GRENADE: FRAG (x3)"
 
-[node name="BandageLbl" type="Label" parent="WeaponCard/VBox"]
+[node name="BandageLbl" type="Label" parent="WeaponCard/VBox" unique_id=881519106]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.96, 0.56, 1)
 theme_override_font_sizes/font_size = 11
 text = "BANDAGE [H]: x0"
 
-[node name="BossPanel" type="Panel" parent="."]
+[node name="MapBadge" type="Button" parent="." unique_id=1131710621]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 44.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.75, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "[M] HARTA"
+
+[node name="BossPanel" type="Panel" parent="." unique_id=2011996188]
 visible = false
 offset_left = 300.0
 offset_top = 20.0
 offset_right = 760.0
 offset_bottom = 70.0
 
-[node name="BossBar" type="ProgressBar" parent="BossPanel"]
+[node name="BossBar" type="ProgressBar" parent="BossPanel" unique_id=969793335]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 24.0
@@ -168,7 +170,7 @@ offset_bottom = 40.0
 value = 100.0
 show_percentage = false
 
-[node name="PhaseLabel" type="Label" parent="BossPanel"]
+[node name="PhaseLabel" type="Label" parent="BossPanel" unique_id=1155598485]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 4.0
@@ -178,7 +180,7 @@ theme_override_colors/font_color = Color(0.96, 0.62, 0.04, 1)
 theme_override_font_sizes/font_size = 11
 text = "PHASE 1 - COMPACTOR OVERLOAD"
 
-[node name="InventoryModal" type="Control" parent="."]
+[node name="InventoryModal" type="Control" parent="." unique_id=2092377002]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -187,7 +189,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Dimmer" type="ColorRect" parent="InventoryModal"]
+[node name="Dimmer" type="ColorRect" parent="InventoryModal" unique_id=2097761651]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -197,8 +199,7 @@ grow_vertical = 2
 color = Color(0.04, 0.06, 0.09, 0.82)
 script = ExtResource("2_dimmer")
 
-[node name="Panel" type="Panel" parent="InventoryModal"]
-script = ExtResource("2_dimmer")
+[node name="Panel" type="Panel" parent="InventoryModal" unique_id=1222266527]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -211,8 +212,9 @@ offset_right = 310.0
 offset_bottom = 210.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("2_dimmer")
 
-[node name="HBox" type="HBoxContainer" parent="InventoryModal/Panel"]
+[node name="HBox" type="HBoxContainer" parent="InventoryModal/Panel" unique_id=469725859]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -227,53 +229,53 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 40
 
-[node name="LeftCol" type="VBoxContainer" parent="InventoryModal/Panel/HBox"]
+[node name="LeftCol" type="VBoxContainer" parent="InventoryModal/Panel/HBox" unique_id=778442209]
 custom_minimum_size = Vector2(170, 320)
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HotbarBanner" type="TextureRect" parent="InventoryModal/Panel/HBox/LeftCol"]
+[node name="HotbarBanner" type="TextureRect" parent="InventoryModal/Panel/HBox/LeftCol" unique_id=716937616]
 custom_minimum_size = Vector2(170, 26)
 layout_mode = 2
 texture = ExtResource("4_b_hot")
 expand_mode = 1
 
-[node name="MainHandBanner" type="TextureRect" parent="InventoryModal/Panel/HBox/LeftCol"]
+[node name="MainHandBanner" type="TextureRect" parent="InventoryModal/Panel/HBox/LeftCol" unique_id=459219061]
 custom_minimum_size = Vector2(170, 24)
 layout_mode = 2
 texture = ExtResource("5_b_main")
 expand_mode = 1
 
-[node name="SlotMain" parent="InventoryModal/Panel/HBox/LeftCol" instance=ExtResource("3_slot_ui")]
+[node name="SlotMain" parent="InventoryModal/Panel/HBox/LeftCol" unique_id=1073879880 instance=ExtResource("3_slot_ui")]
 layout_mode = 2
 
-[node name="SecHandBanner" type="TextureRect" parent="InventoryModal/Panel/HBox/LeftCol"]
+[node name="SecHandBanner" type="TextureRect" parent="InventoryModal/Panel/HBox/LeftCol" unique_id=1909026289]
 custom_minimum_size = Vector2(170, 24)
 layout_mode = 2
 texture = ExtResource("6_b_sec")
 expand_mode = 1
 
-[node name="SlotSec" parent="InventoryModal/Panel/HBox/LeftCol" instance=ExtResource("3_slot_ui")]
+[node name="SlotSec" parent="InventoryModal/Panel/HBox/LeftCol" unique_id=2109687253 instance=ExtResource("3_slot_ui")]
 layout_mode = 2
 
-[node name="RightCol" type="VBoxContainer" parent="InventoryModal/Panel/HBox"]
+[node name="RightCol" type="VBoxContainer" parent="InventoryModal/Panel/HBox" unique_id=757355440]
 custom_minimum_size = Vector2(300, 320)
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="BackpackBanner" type="TextureRect" parent="InventoryModal/Panel/HBox/RightCol"]
+[node name="BackpackBanner" type="TextureRect" parent="InventoryModal/Panel/HBox/RightCol" unique_id=1673450970]
 custom_minimum_size = Vector2(280, 26)
 layout_mode = 2
 texture = ExtResource("7_b_pack")
 expand_mode = 1
 
-[node name="BackpackGrid" type="GridContainer" parent="InventoryModal/Panel/HBox/RightCol"]
+[node name="BackpackGrid" type="GridContainer" parent="InventoryModal/Panel/HBox/RightCol" unique_id=303937526]
 layout_mode = 2
-columns = 3
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
+columns = 3
 
-[node name="HelpLabel" type="Label" parent="InventoryModal/Panel"]
+[node name="HelpLabel" type="Label" parent="InventoryModal/Panel" unique_id=624279971]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
